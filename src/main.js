@@ -7,7 +7,16 @@ const status=t=>$("#statusText").textContent=t;
 function audioContext(){ctx ||= new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();return ctx;}
 function startAmbience(){if(!audioOn)return;try{const ac=audioContext();if(ambience){ambience.master.gain.setTargetAtTime(.014,ac.currentTime,.35);return;}const master=ac.createGain();master.gain.value=.014;master.connect(ac.destination);const low=ac.createOscillator(),high=ac.createOscillator(),lg=ac.createGain(),hg=ac.createGain();low.type="sine";low.frequency.value=48;high.type="triangle";high.frequency.value=72.4;lg.gain.value=.72;hg.gain.value=.12;low.connect(lg);high.connect(hg);lg.connect(master);hg.connect(master);low.start();high.start();ambience={master,low,high};}catch(e){}}
 function beep(freq=440,duration=.06){if(!audioOn)return;try{const ac=audioContext(),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=freq;o.type="sine";g.gain.value=.025;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+duration);o.stop(ac.currentTime+duration);}catch(e){}}
-function updateUI(){const s=run.state;$("#cycleLabel").textContent=String(s.cycle).padStart(2,"0");$("#evidenceCount").textContent=String(s.evidence.length).padStart(2,"0")+" / 07";if(scene)scene.drawRoom();}
+function renderHotspots(){
+ const layer=$("#sceneHotspots");if(!layer)return;
+ const positions={clock1:[78,85,54,54],clock2:[153,85,54,54],clock3:[228,85,54,54],desk:[105,220,150,120],chair:run.state.chairMoved?[240,315,70,70]:[135,355,90,65],door:[275,195,52,120],notebook:[45,415,100,38]};
+ layer.querySelectorAll("button[data-object]").forEach(button=>{
+  const [x,y,w,h]=positions[button.dataset.object];
+  button.style.left=(x/360*100)+"%";button.style.top=(y/480*100)+"%";
+  button.style.width=(w/360*100)+"%";button.style.height=(h/480*100)+"%";
+ });
+}
+function updateUI(){const s=run.state;$("#cycleLabel").textContent=String(s.cycle).padStart(2,"0");$("#evidenceCount").textContent=String(s.evidence.length).padStart(2,"0")+" / 07";renderHotspots();if(scene)scene.drawRoom();}
 function showInspector(id){selected=id;if(scene){scene.selectedId=id;scene.drawRoom();}$("#sceneHint").textContent=(labels[id]||"OBJECT")+" / SELECTED";$("#objectName").textContent=labels[id]||"FIELD NOTES";$("#objectText").textContent=mode==="observe"?run.inspect(id):run.describe(id);$("#objectActions").innerHTML="";$("#objectActions").className="action-row";const actions=[];
  if(mode==="interact"&&id==="desk"&&run.state.chairMoved&&!run.state.deskOpened)actions.push(["EXAMINE DRAWER",()=>{const result=run.openDesk();showInspector("desk");status(result.message);updateUI();}]);
  if(mode==="interact"&&id==="door"&&run.state.deskOpened&&run.state.evidence.length>=4&&!run.state.doorUnlocked)actions.push(["TEST THE LOCK",()=>{const result=run.unlockDoor();showInspector("door");status(result.message);updateUI();}]);
@@ -86,6 +95,7 @@ function createGame(){
  new Phaser.Game(config);
 }
 const hotspots=[{id:"clock1",x:78,y:85,w:54,h:54},{id:"clock2",x:153,y:85,w:54,h:54},{id:"clock3",x:228,y:85,w:54,h:54},{id:"desk",x:105,y:220,w:150,h:120},{id:"chair",x:135,y:355,w:90,h:65},{id:"door",x:275,y:195,w:52,h:120},{id:"notebook",x:45,y:415,w:100,h:38}];
+document.querySelectorAll("#sceneHotspots button[data-object]").forEach(button=>button.addEventListener("click",()=>showInspector(button.dataset.object)));
 $("#startBtn").onclick=()=>{intro.classList.add("hidden");game.classList.remove("hidden");run=Investigation.load();createGame();updateUI();status(run.state.cycle?"Your previous notes have been recovered.":"The room is still. Begin with the clocks.");startAmbience();beep(330,.12);};
 document.querySelectorAll(".controls button").forEach(b=>b.onclick=()=>action(b.dataset.action));
 $("#closeInspector").onclick=()=>{$("#objectName").textContent="FIELD NOTES";$("#objectText").textContent="Tap an object in the room to examine it.";$("#objectActions").innerHTML="";$("#sceneHint").textContent="SELECT AN OBJECT TO INSPECT";if(scene){scene.selectedId=null;scene.drawRoom();}};

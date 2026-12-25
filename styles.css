@@ -13,3 +13,9 @@
 button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px solid #d37a69;outline-offset:3px}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}@keyframes crt-flicker{0%,96%,100%{opacity:1}97%{opacity:.94}98%{opacity:.98}99%{opacity:.92}}
 @media(prefers-reduced-motion:no-preference){#stage-wrap{animation:crt-flicker 8s infinite}.scene-frame{animation:scene-arrive .45s ease-out both}.inspector{animation:panel-arrive .25s ease-out both}}@keyframes scene-arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}@keyframes panel-arrive{from{opacity:.75;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:380px){.brand{gap:6px;font-size:7px}.brand-case{padding-left:6px}.hud-location b{font-size:8px}.controls{gap:4px}.controls button{min-height:52px}.scene-topline,.scene-bottomline{font-size:6px}}@media(max-height:740px){.game-hud{height:49px}.scene-frame{margin-top:7px}.scene-topline,.scene-bottomline{height:14px}#stage{max-height:44dvh;min-height:230px}.controls{padding:7px 0}.controls button{min-height:49px}.inspector{min-height:76px;padding:8px 11px}.inspector p{font-size:11px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Accessible hit regions mirror the visible room objects. */
+#stage-wrap{position:relative}
+.scene-hotspots{position:absolute;inset:0;z-index:5;pointer-events:none}
+.scene-hotspots button{position:absolute;display:block;min-width:0;min-height:0;padding:0;margin:0;border:1px solid transparent;border-radius:3px;background:transparent;opacity:.001;pointer-events:auto;touch-action:manipulation}
+.scene-hotspots button:hover,.scene-hotspots button:focus-visible{opacity:.92;border:1px dashed #f05b50;background:#9cff8714;outline:1px solid #aaff9c;outline-offset:1px}
+.scene-hotspots button:focus-visible{z-index:2}
