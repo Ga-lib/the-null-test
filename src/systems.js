@@ -1,9 +1,9 @@
 const DEFAULT_STATE = {
-  schemaVersion: 4, cycle: 0, observed: [], observedThisCycle: [], evidence: [], notes: [],
+  schemaVersion: 5, cycle: 0, observed: [], observedThisCycle: [], evidence: [], notes: [],
   chairMoved: false, deskOpened: false, doorUnlocked: false, ending: null,
   clockStates: [2, 5, 8], lastAction: "", hypothesis: "", chapter: 1,
   archiveCycle: 0, archiveObserved: [], archiveObservedThisCycle: [], archiveEvidence: [], archiveNotes: [],
-  archiveTapePlayed: false, archiveFileDecoded: false, archiveDoorUnlocked: false, archiveEnding: null, archiveHypothesis: "", interviewCycle: 0, interviewObserved: [], interviewObservedThisCycle: [], interviewEvidence: [], interviewNotes: [], interviewTapePlayed: false, interviewTranscriptDecoded: false, interviewDoorUnlocked: false, interviewEnding: null, interviewHypothesis: "", finalOutcome: null, epilogueId: null, epilogueSeen: false
+  archiveTapePlayed: false, archiveFileDecoded: false, archiveDoorUnlocked: false, archiveEnding: null, archiveHypothesis: "", interviewCycle: 0, interviewObserved: [], interviewObservedThisCycle: [], interviewEvidence: [], interviewNotes: [], interviewTapePlayed: false, interviewTranscriptDecoded: false, interviewDoorUnlocked: false, interviewEnding: null, interviewHypothesis: "", finalOutcome: null, epilogueId: null, epilogueSeen: false, transmissionCycle: 0, transmissionObserved: [], transmissionObservedThisCycle: [], transmissionEvidence: [], transmissionNotes: [], transmissionTapePlayed: false, transmissionDecoded: false, transmissionDoorUnlocked: false, transmissionEnding: null, transmissionHypothesis: "", trueEnding: null, trueEndingText: ""
 };
 
 export const FINAL_EPILOGUES = {
@@ -68,7 +68,7 @@ export class Investigation {
   constructor(saved = null) {
     const source = saved && typeof saved === "object" ? saved : {};
     this.state = { ...DEFAULT_STATE, ...source, schemaVersion: 4 };
-    for (const key of ["observed", "observedThisCycle", "evidence", "notes", "archiveObserved", "archiveObservedThisCycle", "archiveEvidence", "archiveNotes", "interviewObserved", "interviewObservedThisCycle", "interviewEvidence", "interviewNotes"]) {
+    for (const key of ["observed", "observedThisCycle", "evidence", "notes", "archiveObserved", "archiveObservedThisCycle", "archiveEvidence", "archiveNotes", "interviewObserved", "interviewObservedThisCycle", "interviewEvidence", "interviewNotes", "transmissionObserved", "transmissionObservedThisCycle", "transmissionEvidence", "transmissionNotes"]) {
       this.state[key] = Array.isArray(source[key]) ? [...source[key]] : [...DEFAULT_STATE[key]];
     }
     this.state.clockStates = Array.isArray(source.clockStates) && source.clockStates.length === 3
@@ -294,6 +294,65 @@ export class Investigation {
     this.save();
     return { ok: true, message: "The door unlocks. The corridor lights are approaching from behind." };
   }
+
+  observeTransmission(id) {
+    const s = this.state;
+    if (!s.transmissionObserved.includes(id)) s.transmissionObserved.push(id);
+    if (!s.transmissionObservedThisCycle.includes(id)) s.transmissionObservedThisCycle.push(id);
+    if (id === "wall" && s.transmissionDecoded) this.addTransmissionEvidence("wall-phrase", "A sentence appears beneath the paint: THE FIRST MESSAGE WAS YOURS.");
+    if (id === "hatch" && s.transmissionDecoded) this.addTransmissionEvidence("hatch-response", "The hatch vibrates in the rhythm of the three decisions you filed. It is answering, not opening.");
+    s.lastAction = "observed transmission " + id; this.save(); return this.describeTransmission(id);
+  }
+  describeTransmission(id) {
+    const s = this.state;
+    if (id === "console") return s.transmissionDecoded ? "SIGNAL CONSOLE · A waveform made from your three earlier choices. The waveform continues beyond the recorded end." : "SIGNAL CONSOLE · A dead terminal with one input: DECODE CARRIER.";
+    if (id === "reel") return s.transmissionTapePlayed ? "REEL DECK · The tape has stopped, but the counter continues into negative numbers." : "REEL DECK · An unlabelled reel. Its hub is turning although the power is off.";
+    if (id === "receiver") return s.transmissionTapePlayed ? "RECEIVER · A voice is waiting between stations. It uses the exact cadence of your own thoughts." : "RECEIVER · No station is tuned. The speaker cone moves with no sound.";
+    if (id === "wall") return s.transmissionDecoded ? "WALL · Beneath the peeling paint, a message has been written from the other side: THE FIRST MESSAGE WAS YOURS." : "WALL · The room is covered in acoustic foam. One panel is warmer than the others.";
+    if (id === "hatch") return s.transmissionDoorUnlocked ? "FLOOR HATCH · Open. Beneath it is not a shaft, but a lit screen showing this room from above." : "FLOOR HATCH · A sealed maintenance hatch. Its lock has four empty evidence slots.";
+    return "Nothing unusual.";
+  }
+  addTransmissionEvidence(id, text) {
+    const s = this.state; if (s.transmissionEvidence.includes(id)) return false;
+    s.transmissionEvidence.push(id); s.transmissionNotes.push({cycle:s.transmissionCycle,id,text}); this.save(); return true;
+  }
+  playTransmissionTape() {
+    const s = this.state; if (s.transmissionTapePlayed) return {ok:false,message:"The reel has already played. The counter is still moving."};
+    s.transmissionTapePlayed = true;
+    this.addTransmissionEvidence("carrier-voice", "The reel contains a voice reading your three decisions in order. It says: WE DID NOT RECORD YOU. YOU COMPLETED THE CIRCUIT.");
+    s.lastAction = "played carrier reel"; this.save(); return {ok:true,message:"The reel plays. It contains the choices you have not yet made in this room."};
+  }
+  waitTransmission() {
+    const s = this.state; s.transmissionCycle += 1;
+    if (s.transmissionTapePlayed && !s.transmissionObservedThisCycle.includes("receiver")) this.addTransmissionEvidence("dead-air", "While unattended, the receiver tuned itself to a silent carrier. The silence contains a repeating pulse.");
+    if (s.transmissionCycle >= 2 && s.transmissionObserved.includes("wall")) this.addTransmissionEvidence("carrier-pattern", "The wall panels vibrate in the same pattern as the three choices in your case file.");
+    s.transmissionObservedThisCycle = []; s.lastAction = "waited in transmission room"; this.save();
+  }
+  decodeTransmission() {
+    const s = this.state;
+    if (!s.transmissionTapePlayed || !s.transmissionObserved.includes("console") || s.transmissionCycle < 1) return {ok:false,message:"The carrier is locked. Play the reel, inspect the console, and allow one interval to pass."};
+    if (s.transmissionDecoded) return {ok:false,message:"The carrier is already decoded."};
+    s.transmissionDecoded = true; this.addTransmissionEvidence("choice-waveform", "The waveform is built from your three earlier choices. A fourth space remains empty, waiting for your answer.");
+    this.save(); return {ok:true,message:"Carrier decoded. The fourth space is shaped like a question."};
+  }
+  unlockTransmissionDoor() {
+    const s = this.state;
+    if (!s.transmissionDecoded || s.transmissionEvidence.length < 4) return {ok:false,message:"The hatch requires a decoded carrier and four transmission records."};
+    if (s.transmissionDoorUnlocked) return {ok:false,message:"The hatch is already open."};
+    s.transmissionDoorUnlocked = true; this.addTransmissionEvidence("overhead-feed", "The hatch opens onto a screen showing the room from above. A figure is holding a device and watching you play.");
+    this.save(); return {ok:true,message:"The hatch opens. The screen below shows the room from an impossible angle."};
+  }
+  chooseTransmissionEnding(choice) {
+    const s = this.state;
+    if (!s.transmissionDoorUnlocked || s.transmissionEvidence.length < 4 || !["A","B"].includes(choice) || s.transmissionEnding) return false;
+    s.transmissionEnding = choice; s.trueEnding = choice === "A" ? "THE FIRST MESSAGE" : "THE LAST RECEIVER";
+    s.trueEndingText = choice === "A"
+      ? "The signal was sent before the first test. The rooms were assembling a message for whoever would eventually find the receiver. Your three decisions were its grammar. The final choice is the reply."
+      : "The signal was received before it was sent. The network learned the shape of a player from every saved session. The room is not inside the facility. The facility is inside the record you just completed.";
+    this.addTransmissionEvidence("final-carrier", "The receiver records your final answer, then emits the same pulse again.");
+    s.chapter = 4; s.lastAction = "filed final carrier interpretation " + choice; this.save(); return true;
+  }
+
   chooseInterviewEnding(choice) {
     const s = this.state;
     if (!s.interviewDoorUnlocked || s.interviewEvidence.length < 4 || !["A", "B"].includes(choice) || s.interviewEnding) return false;
