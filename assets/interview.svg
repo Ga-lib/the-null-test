@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="960" viewBox="0 0 360 480">
+<defs>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#1b2820"/><stop offset="1" stop-color="#050a07"/></linearGradient>
+ <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#1c4430"/><stop offset=".5" stop-color="#07170e"/><stop offset="1" stop-color="#253a2a"/></linearGradient>
+ <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#385343"/><stop offset=".5" stop-color="#102218"/><stop offset="1" stop-color="#050b07"/></linearGradient>
+ <radialGradient id="light"><stop stop-color="#a4ff9a" stop-opacity=".23"/><stop offset="1" stop-color="#a4ff9a" stop-opacity="0"/></radialGradient>
+ <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 3.5H4" stroke="#000" stroke-opacity=".45"/></pattern>
+ <pattern id="grain" width="19" height="19" patternUnits="userSpaceOnUse"><path d="M3 5l5-2m6 9l3-1M4 16l4-1" stroke="#a3e6a2" stroke-opacity=".1"/></pattern>
+</defs>
+<rect width="360" height="480" fill="#020503"/>
+<rect x="12" y="12" width="336" height="456" fill="url(#wall)" stroke="#83cf8b" stroke-opacity=".55"/>
+<rect x="20" y="20" width="320" height="440" fill="url(#grain)"/>
+<path d="M20 20H340V65H20Z" fill="#13271a" stroke="#78b77d" stroke-opacity=".5"/>
+<path d="M25 28H335M25 33H335" stroke="#a6ffa0" stroke-opacity=".13"/>
+<ellipse cx="180" cy="160" rx="160" ry="110" fill="url(#light)"/>
+<!-- observation glass -->
+<rect x="36" y="77" width="288" height="121" rx="2" fill="#020604" stroke="#e65e54" stroke-width="2"/>
+<rect x="44" y="85" width="272" height="105" fill="url(#glass)" stroke="#6da47a"/>
+<path d="M50 90H310M50 184H310" stroke="#b5ffb0" stroke-opacity=".15"/>
+<path d="M60 92l-10 80m248-78l-15 79" stroke="#b4ffb0" stroke-opacity=".14" stroke-width="2"/>
+<ellipse cx="180" cy="138" rx="17" ry="29" fill="#020805" stroke="#a0e59c" stroke-opacity=".5"/>
+<path d="M153 181q27-45 54 0" fill="#07120c" stroke="#8cdb93" stroke-opacity=".5"/>
+<circle cx="180" cy="129" r="4" fill="#e65e54" opacity=".75"/>
+<text x="180" y="72" text-anchor="middle" fill="#f05b50" font-family="monospace" font-size="8" letter-spacing="2">SUBJECT OBSERVATION / GLASS 01</text>
+<!-- interview chair -->
+<path d="M130 252h100v21H130z" fill="#0a170f" stroke="#9aff91" stroke-width="1.5"/>
+<path d="M139 248v-39h82v39" fill="url(#steel)" stroke="#8edb93" stroke-width="1.5"/>
+<path d="M145 215h70v29h-70z" fill="#0b1b11" stroke="#5c9367"/>
+<path d="M140 270l-7 54m87-54l7 54" stroke="#93db95" stroke-width="3"/>
+<path d="M143 280h74" stroke="#f05b50" stroke-opacity=".55" stroke-width="2"/>
+<text x="180" y="341" text-anchor="middle" fill="#9aff91" font-family="monospace" font-size="7">SUBJECT POSITION</text>
+<!-- terminal -->
+<rect x="28" y="223" width="82" height="92" rx="3" fill="#050c07" stroke="#8cda91" stroke-width="1.5"/>
+<rect x="35" y="230" width="68" height="53" fill="#020805" stroke="#54835c"/>
+<rect x="39" y="234" width="60" height="45" fill="#0d2415"/>
+<text x="69" y="247" text-anchor="middle" fill="#f05b50" font-family="monospace" font-size="6">SESSION 00</text>
+<path d="M44 255h50m-50 6h38m-38 6h44" stroke="#9aff91" stroke-opacity=".55"/>
+<circle cx="43" cy="297" r="3" fill="#e65e54"/>
+<circle cx="55" cy="297" r="3" fill="#8bd88f"/>
+<!-- wall speaker -->
+<rect x="250" y="226" width="82" height="90" rx="3" fill="#07110b" stroke="#9aff91" stroke-width="1.5"/>
+<rect x="259" y="235" width="64" height="60" fill="#020604" stroke="#456e4d"/>
+<circle cx="291" cy="265" r="22" fill="#0b1a10" stroke="#85c88a"/>
+<circle cx="291" cy="265" r="14" fill="#020805" stroke="#e65e54" stroke-opacity=".65"/>
+<circle cx="291" cy="265" r="5" fill="#7ebd81"/>
+<text x="291" y="307" text-anchor="middle" fill="#f05b50" font-family="monospace" font-size="6">VOICE OUT</text>
+<!-- exit door -->
+<rect x="133" y="376" width="94" height="78" fill="#020604" stroke="#9aff91" stroke-width="2"/>
+<rect x="140" y="383" width="80" height="64" fill="url(#steel)" stroke="#57845d"/>
+<path d="M149 393h62m-62 8h52m-52 8h57" stroke="#92d894" stroke-opacity=".45"/>
+<circle cx="208" cy="424" r="3" fill="#f05b50"/>
+<text x="180" y="464" text-anchor="middle" fill="#f05b50" font-family="monospace" font-size="7" letter-spacing="1">INTERVIEW EXIT</text>
+<!-- floor and signal marks -->
+<path d="M24 202h312M24 207h312M30 355l18-6m260 8l18-5" stroke="#a8e8a4" stroke-opacity=".17"/>
+<path d="M22 68h316M22 72h316" stroke="#a8e8a4" stroke-opacity=".1"/>
+<text x="180" y="50" text-anchor="middle" fill="#f05b50" font-family="monospace" font-size="8" letter-spacing="2">INTERVIEW ROOM / 03</text>
+<rect width="360" height="480" fill="url(#scan)" opacity=".34"/>
+<rect x="14" y="14" width="332" height="452" fill="none" stroke="#a2ff95" stroke-opacity=".12"/>
+</svg>
