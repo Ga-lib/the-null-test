@@ -18,12 +18,13 @@ function openJournal(){const s=run.state;modalContent.innerHTML='<p class="eyebr
  $("#hypothesis").value=s.hypothesis||"";$("#saveHypothesis").onclick=()=>{s.hypothesis=$("#hypothesis").value;run.save();$("#saveHypothesis").textContent="NOTE SAVED";beep(620);};modal.classList.remove("hidden");}
 function openPause(){modalContent.innerHTML='<p class="eyebrow">CASE 001</p><h2>Investigation paused</h2><p>Your progress is saved on this device.</p><button class="choice-btn" id="resume">RETURN TO ROOM</button><button class="choice-btn" id="reset">ERASE CASE FILE AND RESTART</button>';modal.classList.remove("hidden");$("#resume").onclick=()=>modal.classList.add("hidden");$("#reset").onclick=()=>{if(confirm("Erase this investigation from this device?")){localStorage.removeItem("null-test-save");run=new Investigation();modal.classList.add("hidden");updateUI();status("A new investigation begins.");}};}
 function showEnding(){
- modalContent.innerHTML='<p class="eyebrow">ARCHIVE 09 / FINAL ENTRY</p><h2>The room was not empty.</h2><p>The clocks changed when left alone. The chair moved without leaving a mark. The drawer contained a report from a date eleven years after the facility closed.</p><p>Then you looked again. Someone had written beneath the report: YOU WERE NOT THE FIRST TO OPEN THIS.</p><p>Two explanations fit the evidence. Neither explains who wrote the second line.</p><button class="choice-btn" id="endingA">A · THE FACILITY TEST — the room is a controlled experiment designed to measure an observer.</button><button class="choice-btn" id="endingB">B · THE ADAPTIVE ROOM — something inside learned to imitate the observer.</button><p id="endingResult"></p>';
+ modalContent.innerHTML='<p class="eyebrow">ARCHIVE 09 / FINAL ENTRY</p><h2>The room was not empty.</h2><p>The clocks changed when left alone. The chair moved without leaving a mark. The drawer contained a report from a date eleven years after the facility closed.</p><p>Then you looked again. Someone had written beneath the report: YOU WERE NOT THE FIRST TO OPEN THIS.</p><p>Two explanations fit the evidence. Neither explains who wrote the second line.</p><button class="choice-btn" id="endingA">A · THE FACILITY TEST — the room is a controlled experiment designed to measure an observer.</button><button class="choice-btn" id="endingB">B · THE ADAPTIVE ROOM — something inside learned to imitate the observer.</button><p id="finalHypothesis"></p><p id="endingResult"></p>';
  modal.classList.remove("hidden");
+ $("#finalHypothesis").textContent=run.state.hypothesis?"YOUR HYPOTHESIS: "+run.state.hypothesis:"NO HYPOTHESIS WAS FILED.";
  if(run.state.ending){$("#endingA").disabled=true;$("#endingB").disabled=true;$("#endingResult").textContent="Your report is already filed as interpretation "+run.state.ending+".";}
  ["endingA","endingB"].forEach((id,i)=>{$("#"+id).onclick=()=>{
   if(!run.chooseEnding(i?"B":"A"))return;
-  $("#endingA").disabled=true;$("#endingB").disabled=true;
+  $("#endingA").disabled=true;$("#endingB").disabled=true;updateUI();
   $("#endingResult").textContent=i?"REPORT FILED: SUBJECT / ENVIRONMENT FEEDBACK. The room may have learned the shape of your attention.":"REPORT FILED: NULL OBSERVATION. The facility may have measured what an observer fails to notice.";
   const b=document.createElement("button");b.className="primary-btn";b.textContent="CLOSE CASE";b.onclick=()=>{modal.classList.add("hidden");status("CASE 001 COMPLETE · Your interpretation is saved.");};$("#endingResult").append(b);
  }});
@@ -69,7 +70,7 @@ class RoomScene extends Phaser.Scene {
     const a=k*Math.PI/6-Math.PI/2;
     g.lineBetween(x+Math.cos(a)*18,y+Math.sin(a)*18,x+Math.cos(a)*22,y+Math.sin(a)*22);
    }
-   const value=n==="B"?run.state.clockStates[1]:(n==="A"?2:8);
+   const value=run.state.ending==="A"?2:(n==="B"?run.state.clockStates[1]:(n==="A"?2:8));
    const a=value*Math.PI/6-Math.PI/2;
    g.lineStyle(2,ink,1);g.lineBetween(x,y,x+Math.cos(a)*16,y+Math.sin(a)*16);
    g.lineStyle(1,red,.9);g.lineBetween(x,y,x+Math.cos(a+1.7)*10,y+Math.sin(a+1.7)*10);
@@ -84,7 +85,7 @@ class RoomScene extends Phaser.Scene {
   g.lineStyle(1,red,.75);g.strokeCircle(180,275,2);
   g.lineStyle(1,faded,.55);for(let i=0;i<5;i++)g.lineBetween(113+i*7,229,110+i*7,239);
   // Chair exists in one place only; its new position is a state change, not a duplicate.
-  const cx=run.state.chairMoved?273:180,cy=run.state.chairMoved?345:346;
+  const chairMoved=run.state.ending==="B"?false:run.state.chairMoved;\n  const cx=chairMoved?273:180,cy=chairMoved?345:346;
   g.lineStyle(2,ink,1);g.fillStyle(0xb9ad94,1);g.fillRoundedRect(cx-27,cy-17,54,13,1);g.strokeRoundedRect(cx-27,cy-17,54,13,1);
   g.lineStyle(2,ink,1);g.lineBetween(cx-22,cy-4,cx-26,cy+25);g.lineBetween(cx+22,cy-4,cx+26,cy+25);
   g.lineStyle(1,faded,.8);g.lineBetween(cx-19,cy+3,cx+19,cy+3);
@@ -92,13 +93,13 @@ class RoomScene extends Phaser.Scene {
   g.lineStyle(2,ink,1);g.fillStyle(0xd1c6af,1);g.fillRect(284,205,34,100);g.strokeRect(284,205,34,100);
   g.lineStyle(1,faded,.8);g.strokeRect(289,210,24,90);g.lineBetween(290,218,312,218);
   g.lineStyle(2,red,1);g.strokeCircle(305,258,4);
-  if(run.state.doorUnlocked){g.lineStyle(2,red,1);g.lineBetween(284,205,318,205);g.lineBetween(318,205,318,305);g.lineStyle(1,red,.7);g.lineBetween(287,210,270,195);}
+  if(run.state.doorUnlocked&&run.state.ending!=="B"){g.lineStyle(2,red,1);g.lineBetween(284,205,318,205);g.lineBetween(318,205,318,305);g.lineStyle(1,red,.7);g.lineBetween(287,210,270,195);}
   // Field notebook.
   g.lineStyle(2,red,.9);g.fillStyle(0xd8cbb3,1);g.fillRoundedRect(54,422,84,27,2);g.strokeRoundedRect(54,422,84,27,2);
   g.lineStyle(1,ink,.7);g.lineBetween(63,426,63,445);g.lineBetween(69,429,129,429);g.lineBetween(69,435,121,435);
   this.add.text(96,454,"FIELD LOG",{fontFamily:"monospace",fontSize:"8px",color:"#8d3b32"}).setOrigin(.5);
   this.add.text(180,35,"OBSERVATION ROOM 01",{fontFamily:"monospace",fontSize:"9px",color:"#8d3b32"}).setOrigin(.5);
-  this.add.text(180,466,"TAP AN OBJECT TO EXAMINE",{fontFamily:"monospace",fontSize:"8px",color:"#777264"}).setOrigin(.5);
+  const roomCaption=run.state.ending==="A"?"REPORT FILED · NULL OBSERVATION":(run.state.ending==="B"?"REPORT FILED · ENVIRONMENT FEEDBACK":"TAP AN OBJECT TO EXAMINE");\n  this.add.text(180,466,roomCaption,{fontFamily:"monospace",fontSize:"8px",color:"#777264"}).setOrigin(.5);
  }
 }
 function createGame(){
@@ -112,4 +113,4 @@ document.querySelectorAll(".controls button").forEach(b=>b.onclick=()=>action(b.
 $("#closeInspector").onclick=()=>{$("#objectName").textContent="FIELD NOTES";$("#objectText").textContent="Select an object in the room to begin." ;$("#objectActions").innerHTML="";};
 $("#modalClose").onclick=()=>modal.classList.add("hidden");
 $("#soundBtn").onclick=()=>{audioOn=!audioOn;$("#soundBtn").textContent="SOUND: "+(audioOn?"ON":"OFF");};
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+try{const saved=JSON.parse(localStorage.getItem("null-test-save")||"null");if(saved&&saved.cycle>0)$("#startBtn").innerHTML="RESUME INVESTIGATION <span>↗</span>";}catch(error){}\nif("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
