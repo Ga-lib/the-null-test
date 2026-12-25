@@ -38,12 +38,12 @@
         <div class="hud-readout evidence-readout"><small>CLUES</small><strong id="evidenceCount">00 / 07</strong></div>
       </div>
       <div class="scene-frame">
-        <div class="scene-topline"><span>CAM 01 — LIVE FEED</span><span>REC <i></i></span></div>
+        <div class="scene-topline"><span><b class="camera-symbol">◉</b> CAM 01 <span class="camera-divider">/</span> LIVE FEED</span><span class="rec-label">REC <i></i></span></div>
         <div id="stage-wrap"><div id="stage"></div></div>
-        <div class="scene-bottomline"><span>SUBJECT: YOU</span><span>02:17 AM <b>///</b></span></div>
+        <div class="scene-bottomline"><span id="sceneHint">SELECT AN OBJECT TO INSPECT</span><span>02:17 AM <b>///</b></span></div>
         <div class="scene-vignette"></div>
       </div>
-      <div class="status-row" role="status" aria-live="polite"><span class="status-led"></span><span id="statusText">The room is still.</span></div>
+      <div class="status-row" role="status" aria-live="polite"><span class="status-led"></span><span class="status-prefix">SYSTEM</span><span class="status-separator">—</span><span id="statusText">The room is still.</span></div>
       <div class="controls" aria-label="Investigation actions">
         <button data-action="observe" class="active"><span class="control-icon">◎</span><span>LOOK</span></button>
         <button data-action="interact"><span class="control-icon">⌁</span><span>TOUCH</span></button>
