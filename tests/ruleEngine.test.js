@@ -147,13 +147,13 @@ test("an archive ending cannot be submitted twice or overwritten", () => {
 
 test("Interview chapter unlocks through the decoded archive mirror clue", () => {
   const game = new Investigation();
+  assert.equal(game.unlockInterviewChapter(), false);
   game.state.archiveFileDecoded = true;
   game.observeArchive("mirror");
   assert.equal(game.state.archiveEvidence.includes("mirror-memory"), true);
   game.state.archiveEnding = "A";
-  game.state.chapter = 2;
   game.state.archiveDoorUnlocked = true;
-  game.state.chapter = 3;
+  assert.equal(game.unlockInterviewChapter(), true);
   assert.equal(game.state.chapter, 3);
 });
 test("Interview sequence records unattended changes and decodes SESSION 00", () => {
