@@ -63,7 +63,7 @@ test("saved investigations restore progress and tolerate older saves", () => {
   const restored = Investigation.load();
   assert.equal(restored.state.cycle, 1);
   assert.equal(restored.state.observed.includes("clock1"), true);
-  assert.equal(restored.state.schemaVersion, 6);
+  assert.equal(restored.state.schemaVersion, 7);
   const migrated = new Investigation({ cycle: 3, evidence: ["old-clue"] });
   assert.equal(migrated.state.observedThisCycle.length, 0);
   assert.equal(migrated.state.deskOpened, false);
