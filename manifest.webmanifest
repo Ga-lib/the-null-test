@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "THE NULL TEST",
+  "short_name": "NULL TEST",
+  "description": "An analog-horror psychological mystery about observation, absence, and the things that change when you look away.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050b07",
+  "theme_color": "#07120c",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
