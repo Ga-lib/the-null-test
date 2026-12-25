@@ -1,5 +1,5 @@
 const DEFAULT_STATE = {
-  schemaVersion: 7, replayCount: 0, originAnswers: [], originEnding: null, completedRuns: [], unlockedSecrets: [], secretNotes: [], cycle: 0, observed: [], observedThisCycle: [], evidence: [], notes: [],
+  schemaVersion: 8, replayCount: 0, originAnswers: [], originEnding: null, originStarted: false, originCycle: 0, originObserved: [], originObservedThisCycle: [], originEvidence: [], originNotes: [], originRecordRetrieved: false, originDoorUnlocked: false, completedRuns: [], unlockedSecrets: [], secretNotes: [], cycle: 0, observed: [], observedThisCycle: [], evidence: [], notes: [],
   chairMoved: false, deskOpened: false, doorUnlocked: false, ending: null,
   clockStates: [2, 5, 8], lastAction: "", hypothesis: "", chapter: 1,
   archiveCycle: 0, archiveObserved: [], archiveObservedThisCycle: [], archiveEvidence: [], archiveNotes: [],
@@ -67,13 +67,13 @@ export const FINAL_EPILOGUES = {
 export class Investigation {
   constructor(saved = null) {
     const source = saved && typeof saved === "object" ? saved : {};
-    this.state = { ...DEFAULT_STATE, ...source, schemaVersion: 7 };
+    this.state = { ...DEFAULT_STATE, ...source, schemaVersion: 8 };
     this.state.replayCount = Number.isInteger(source.replayCount) && source.replayCount >= 0 ? source.replayCount : 0;
     this.state.completedRuns = Array.isArray(source.completedRuns) ? source.completedRuns.slice(-20) : [];
     this.state.unlockedSecrets = Array.isArray(source.unlockedSecrets) ? [...new Set(source.unlockedSecrets)] : [];
     this.state.secretNotes = Array.isArray(source.secretNotes) ? [...source.secretNotes] : [];
     this.state.originAnswers = Array.isArray(source.originAnswers) ? source.originAnswers.slice(0,3) : [];
-    for (const key of ["observed", "observedThisCycle", "evidence", "notes", "archiveObserved", "archiveObservedThisCycle", "archiveEvidence", "archiveNotes", "interviewObserved", "interviewObservedThisCycle", "interviewEvidence", "interviewNotes", "transmissionObserved", "transmissionObservedThisCycle", "transmissionEvidence", "transmissionNotes"]) {
+    for (const key of ["observed", "observedThisCycle", "evidence", "notes", "archiveObserved", "archiveObservedThisCycle", "archiveEvidence", "archiveNotes", "interviewObserved", "interviewObservedThisCycle", "interviewEvidence", "interviewNotes", "transmissionObserved", "transmissionObservedThisCycle", "transmissionEvidence", "transmissionNotes", "originObserved", "originObservedThisCycle", "originEvidence", "originNotes"]) {
       this.state[key] = Array.isArray(source[key]) ? [...source[key]] : [...DEFAULT_STATE[key]];
     }
     this.state.clockStates = Array.isArray(source.clockStates) && source.clockStates.length === 3
@@ -90,11 +90,11 @@ export class Investigation {
     if (!payload || payload.format !== "the-null-test-case" || payload.backupVersion !== 1 || !payload.state || typeof payload.state !== "object" || Array.isArray(payload.state)) {
       throw new Error("This file is not a supported THE NULL TEST case backup.");
     }
-    if (payload.state.schemaVersion != null && (!Number.isInteger(payload.state.schemaVersion) || payload.state.schemaVersion < 1 || payload.state.schemaVersion > 7)) {
+    if (payload.state.schemaVersion != null && (!Number.isInteger(payload.state.schemaVersion) || payload.state.schemaVersion < 1 || payload.state.schemaVersion > 8)) {
       throw new Error("The case file version is not supported.");
     }
     const restored = new Investigation(payload.state);
-    if (!Number.isInteger(restored.state.chapter) || restored.state.chapter < 1 || restored.state.chapter > 4) throw new Error("The case file contains an invalid chapter marker.");
+    if (!Number.isInteger(restored.state.chapter) || restored.state.chapter < 1 || restored.state.chapter > 5) throw new Error("The case file contains an invalid chapter marker.");
     return restored;
   }
   static load() {
@@ -113,7 +113,7 @@ export class Investigation {
     const signature = (s.ending || "?") + (s.archiveEnding || "?") + (s.interviewEnding || "?");
     s.completedRuns.push({ run:s.replayCount+1, signature, finalOutcome:s.finalOutcome||"UNRESOLVED", trueEnding:s.trueEnding, trueEndingText:s.trueEndingText, choices:[s.ending,s.archiveEnding,s.interviewEnding,s.transmissionEnding], evidenceCount:s.evidence.length+s.archiveEvidence.length+s.interviewEvidence.length+s.transmissionEvidence.length });
     const replayCount=s.replayCount+1, completedRuns=s.completedRuns.slice(-20), unlockedSecrets=[...s.unlockedSecrets], secretNotes=[...s.secretNotes];
-    this.state={...DEFAULT_STATE,replayCount,completedRuns,unlockedSecrets,secretNotes,schemaVersion:6}; this.save(); return true;
+    this.state={...DEFAULT_STATE,replayCount,completedRuns,unlockedSecrets,secretNotes,schemaVersion:8}; this.save(); return true;
   }
   caseArchive() { return { replayCount:this.state.replayCount, completedRuns:this.state.completedRuns, unlockedSecrets:this.state.unlockedSecrets, secretNotes:this.state.secretNotes, outcomes:Object.values(FINAL_EPILOGUES).map(item=>({id:item.id,title:item.title})) }; }
   originRoomStatus() {
@@ -413,6 +413,13 @@ export class Investigation {
     s.chapter = 4; s.lastAction = "filed final carrier interpretation " + choice; this.save(); return true;
   }
 
+  beginOriginRoom() { const s=this.state,req=["ghost-session","zero-file","observer-signature"]; if(!req.every(x=>s.unlockedSecrets.includes(x)))return {ok:false,message:"Three permanent secret records are required."}; if(s.originEnding)return {ok:false,message:"The origin report is already sealed."}; s.originStarted=true;s.chapter=5;this.save();return {ok:true,message:"CHAPTER 05 ACTIVE · The origin room has no recorded architect."}; }
+  addOriginEvidence(id,text) { const s=this.state;if(s.originEvidence.includes(id))return false;s.originEvidence.push(id);s.originNotes.push({cycle:s.originCycle,id,text});this.save();return true; }
+  observeOrigin(id) { const s=this.state;if(!s.originStarted)return "The room does not recognize this input.";if(!s.originObserved.includes(id))s.originObserved.push(id);if(!s.originObservedThisCycle.includes(id))s.originObservedThisCycle.push(id);if(id==="originTerminal")this.addOriginEvidence("origin-grid","The terminal displays a floor plan dated before the facility was designed. Its center is labelled with your current position.");if(id==="observationWindow"&&s.originRecordRetrieved)this.addOriginEvidence("first-carrier","Beyond the glass, a signal light flashes in the rhythm of your earlier decisions.");this.save();return this.describeOrigin(id); }
+  describeOrigin(id) { const s=this.state;const lines={originTerminal:"ORIGIN TERMINAL · A blueprint with no author. The room is drawn around a blank central square.",signalMirror:s.originCycle?"SIGNAL MIRROR · Your reflection is facing away. The glass shows the room before it was built.":"SIGNAL MIRROR · Four mirrored panels reflect the terminal, but one reflection is missing.",recordPedestal:s.originRecordRetrieved?"RECORD PEDESTAL · The spool is empty. A strip of paper continues feeding from its center.":"RECORD PEDESTAL · An unlabelled spool waits beneath a red recording light.",observationWindow:s.originRecordRetrieved?"OBSERVATION WINDOW · A signal light flashes beyond the glass. It is answering the recovered record.":"OBSERVATION WINDOW · The glass is opaque. Something is standing on the other side.",originDoor:s.originDoorUnlocked?"ORIGIN EXIT · The seal has released. The corridor contains no shadows.":"ORIGIN EXIT · A sealed door with four empty evidence marks."};return lines[id]||"Nothing unusual."; }
+  waitOrigin() { const s=this.state;if(!s.originStarted)return;s.originCycle++;if(s.originObserved.includes("signalMirror")&&!s.originObservedThisCycle.includes("signalMirror"))this.addOriginEvidence("borrowed-shadow","While unobserved, the mirror turned toward the room. A second shadow appeared behind your position.");s.originObservedThisCycle=[];s.lastAction="waited in origin room";this.save(); }
+  interactOrigin(id) { const s=this.state;if(!s.originStarted)return {ok:false,message:"The origin room is sealed."};if(id==="recordPedestal"){if(!s.originObserved.includes("originTerminal")||!s.originObserved.includes("signalMirror")||s.originCycle<1)return {ok:false,message:"Inspect the terminal and mirror, then leave the mirror unobserved for one interval."};if(s.originRecordRetrieved)return {ok:false,message:"The authorless record has already been recovered."};s.originRecordRetrieved=true;this.addOriginEvidence("authorless-record","The spool contains a blank recording with a voice track: I WAS RECORDED BEFORE I EXISTED.");this.save();return {ok:true,message:"The spool releases. The recording has no author, but its voice is yours."};}if(id==="originDoor"){if(!s.originRecordRetrieved||!s.originEvidence.includes("first-carrier")||s.originEvidence.length<4)return {ok:false,message:"The exit requires the recovered spool and all four origin records. Inspect the window after recovering the record."};if(s.originDoorUnlocked)return {ok:false,message:"The origin exit is already open."};s.originDoorUnlocked=true;this.addOriginEvidence("origin-exit","The door opens onto a corridor that ends at the other side of the observation window.");this.save();return {ok:true,message:"The origin door opens. The corridor loops back into this room."};}return {ok:false,message:"There is no interaction available for this object."}; }
+  originPuzzleStatus() { const s=this.state,req=["ghost-session","zero-file","observer-signature"];return {unlocked:req.every(x=>s.unlockedSecrets.includes(x)),started:s.originStarted,cycle:s.originCycle,evidence:s.originEvidence,doorUnlocked:s.originDoorUnlocked,recordRetrieved:s.originRecordRetrieved,ready:s.originDoorUnlocked&&s.originEvidence.length>=4}; }
   chooseInterviewEnding(choice) {
     const s = this.state;
     if (!s.interviewDoorUnlocked || s.interviewEvidence.length < 4 || !["A", "B"].includes(choice) || s.interviewEnding) return false;
