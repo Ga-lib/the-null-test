@@ -1,0 +1,55 @@
+name: Browser QA
+
+on:
+  workflow_run:
+    workflows: ["Deploy to GitHub Pages"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-qa:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout latest release
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install browser test runner
+        run: npm install --no-save --package-lock=false @playwright/test
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Wait for deployed site
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error https://ga-lib.github.io/the-null-test/ -o /tmp/null-test.html; then
+              if grep -q 'THE NULL TEST' /tmp/null-test.html; then exit 0; fi
+            fi
+            sleep 10
+          done
+          echo "GitHub Pages did not become ready within five minutes."
+          exit 1
+      - name: Run mobile and desktop browser tests
+        env:
+          CI: true
+          BASE_URL: https://ga-lib.github.io/the-null-test/
+        run: npx playwright test
+      - name: Upload browser QA report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: null-test-browser-qa
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
