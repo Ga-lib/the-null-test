@@ -1,10 +1,12 @@
 import {Investigation} from "./systems.js";
 const $=s=>document.querySelector(s);
 const intro=$("#intro"),game=$("#game"),modal=$("#modal"),modalContent=$("#modalContent");
-let run=new Investigation(),selected="clock1",mode="observe",scene=null,audioOn=true,ctx=null;
+let run=new Investigation(),selected="clock1",mode="observe",scene=null,audioOn=true,ctx=null,ambience=null;
 const labels={clock1:"CLOCK A",clock2:"CLOCK B",clock3:"CLOCK C",chair:"CHAIR",desk:"DESK",door:"LOCKED DOOR",notebook:"FIELD NOTEBOOK"};
 const status=t=>$("#statusText").textContent=t;
-function beep(freq=440,duration=.06){if(!audioOn)return;try{ctx ||= new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;o.type="sine";g.gain.value=.025;o.connect(g);g.connect(ctx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);o.stop(ctx.currentTime+duration);}catch(e){}}
+function audioContext(){ctx ||= new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();return ctx;}
+function startAmbience(){if(!audioOn)return;try{const ac=audioContext();if(ambience){ambience.master.gain.setTargetAtTime(.014,ac.currentTime,.35);return;}const master=ac.createGain();master.gain.value=.014;master.connect(ac.destination);const low=ac.createOscillator(),high=ac.createOscillator(),lg=ac.createGain(),hg=ac.createGain();low.type="sine";low.frequency.value=48;high.type="triangle";high.frequency.value=72.4;lg.gain.value=.72;hg.gain.value=.12;low.connect(lg);high.connect(hg);lg.connect(master);hg.connect(master);low.start();high.start();ambience={master,low,high};}catch(e){}}
+function beep(freq=440,duration=.06){if(!audioOn)return;try{const ac=audioContext(),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=freq;o.type="sine";g.gain.value=.025;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+duration);o.stop(ac.currentTime+duration);}catch(e){}}
 function updateUI(){const s=run.state;$("#cycleLabel").textContent=String(s.cycle).padStart(2,"0");$("#evidenceCount").textContent=String(s.evidence.length).padStart(2,"0")+" / 07";if(scene)scene.drawRoom();}
 function showInspector(id){selected=id;if(scene){scene.selectedId=id;scene.drawRoom();}$("#sceneHint").textContent=(labels[id]||"OBJECT")+" / SELECTED";$("#objectName").textContent=labels[id]||"FIELD NOTES";$("#objectText").textContent=mode==="observe"?run.inspect(id):run.describe(id);$("#objectActions").innerHTML="";$("#objectActions").className="action-row";const actions=[];
  if(mode==="interact"&&id==="desk"&&run.state.chairMoved&&!run.state.deskOpened)actions.push(["EXAMINE DRAWER",()=>{const result=run.openDesk();showInspector("desk");status(result.message);updateUI();}]);
@@ -70,10 +72,17 @@ function createGame(){
  new Phaser.Game(config);
 }
 const hotspots=[{id:"clock1",x:78,y:85,w:54,h:54},{id:"clock2",x:153,y:85,w:54,h:54},{id:"clock3",x:228,y:85,w:54,h:54},{id:"desk",x:105,y:220,w:150,h:120},{id:"chair",x:135,y:355,w:90,h:65},{id:"door",x:275,y:195,w:52,h:120},{id:"notebook",x:45,y:415,w:100,h:38}];
-$("#startBtn").onclick=()=>{intro.classList.add("hidden");game.classList.remove("hidden");run=Investigation.load();createGame();updateUI();status(run.state.cycle?"Your previous notes have been recovered.":"The room is still. Begin with the clocks.");beep(330,.12);};
+$("#startBtn").onclick=()=>{intro.classList.add("hidden");game.classList.remove("hidden");run=Investigation.load();createGame();updateUI();status(run.state.cycle?"Your previous notes have been recovered.":"The room is still. Begin with the clocks.");startAmbience();beep(330,.12);};
 document.querySelectorAll(".controls button").forEach(b=>b.onclick=()=>action(b.dataset.action));
 $("#closeInspector").onclick=()=>{$("#objectName").textContent="FIELD NOTES";$("#objectText").textContent="Tap an object in the room to examine it.";$("#objectActions").innerHTML="";$("#sceneHint").textContent="SELECT AN OBJECT TO INSPECT";if(scene){scene.selectedId=null;scene.drawRoom();}};
 $("#modalClose").onclick=()=>modal.classList.add("hidden");
-$("#soundBtn").onclick=()=>{audioOn=!audioOn;$("#soundBtn").textContent="SOUND: "+(audioOn?"ON":"OFF");};
-try{const saved=JSON.parse(localStorage.getItem("null-test-save")||"null");if(saved&&(saved.cycle>0||(saved.evidence&&saved.evidence.length>0)))$("#startBtn").innerHTML="RESUME INVESTIGATION <span>↗</span>";}catch(error){}
+$("#soundBtn").onclick=()=>{audioOn=!audioOn;$("#soundBtn").textContent="◖ AUDIO: "+(audioOn?"ON":"OFF");$("#soundBtn").setAttribute("aria-pressed",String(audioOn));if(audioOn)startAmbience();else if(ctx&&ambience)ambience.master.gain.setTargetAtTime(.0001,ctx.currentTime,.12);};
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"){if(!modal.classList.contains("hidden"))modal.classList.add("hidden");return;}
+ if(modal.classList.contains("hidden")&&game.classList.contains("hidden")===false&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
+  const actions=["observe","interact","wait","journal","pause"],index=Number(event.key)-1;
+  if(index>=0&&index<actions.length)action(actions[index]);
+ }
+});
+try{const saved=JSON.parse(localStorage.getItem("null-test-save")||"null");if(saved&&(saved.cycle>0||(saved.evidence&&saved.evidence.length>0)))$("#startBtn").innerHTML='<span class="btn-icon">↻</span><span>RESUME INVESTIGATION</span><span class="btn-arrow">↗</span>';}catch(error){}
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));

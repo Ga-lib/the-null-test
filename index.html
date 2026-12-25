@@ -16,7 +16,7 @@
   <main id="app">
     <header class="topbar">
       <div class="brand"><span class="brand-mark">N.</span><span>NULL RESEARCH NETWORK</span><span class="brand-case">CASE 001</span></div>
-      <button id="soundBtn" class="small-btn" aria-label="Toggle sound">◖ AUDIO: ON</button>
+      <button id="soundBtn" class="small-btn" aria-label="Toggle sound" aria-pressed="true">◖ AUDIO: ON</button>
     </header>
     <section id="intro" class="intro">
       <div class="intro-grain"></div>
@@ -33,7 +33,7 @@
     </section>
     <section id="game" class="hidden">
       <div class="game-hud">
-        <div class="hud-location"><span class="live-dot"></span><div><b>TEST CHAMBER</b><small>CAMERA 01 / SIGNAL LIVE</small></div></div>
+        <div class="hud-location"><span class="live-dot"></span><div><b>TEST CHAMBER</b><small>CAMERA 01 / LIVE FEED</small></div></div>
         <div class="hud-readout"><small>TEST CYCLE</small><strong id="cycleLabel">00</strong></div>
         <div class="hud-readout evidence-readout"><small>CLUES</small><strong id="evidenceCount">00 / 07</strong></div>
       </div>
@@ -44,7 +44,7 @@
         <div class="scene-vignette"></div>
       </div>
       <div class="status-row" role="status" aria-live="polite"><span class="status-led"></span><span class="status-prefix">SYSTEM</span><span class="status-separator">—</span><span id="statusText">The room is still.</span></div>
-      <div class="controls" aria-label="Investigation actions">
+      <div class="controls" aria-label="Investigation actions" role="group">
         <button data-action="observe" class="active"><span class="control-icon">◎</span><span>LOOK</span></button>
         <button data-action="interact"><span class="control-icon">⌁</span><span>TOUCH</span></button>
         <button data-action="wait"><span class="control-icon">◷</span><span>WAIT</span></button>
