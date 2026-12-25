@@ -103,7 +103,8 @@ class RoomScene extends Phaser.Scene {
   this.add.text(96,454,"FIELD LOG",{fontFamily:"monospace",fontSize:"8px",color:"#8d3b32"}).setOrigin(.5);
   this.add.text(180,35,"OBSERVATION ROOM 01",{fontFamily:"monospace",fontSize:"9px",color:"#8d3b32"}).setOrigin(.5);
   const roomCaption=run.state.ending==="A"?"REPORT FILED · NULL OBSERVATION":(run.state.ending==="B"?"REPORT FILED · ENVIRONMENT FEEDBACK":"TAP AN OBJECT TO EXAMINE");
-  this.add.text(180,466,roomCaption,{fontFamily:"monospace",fontSize:"8px",color:"#777264"}).setOrigin(.5);\n  if(this.selectedId){const h=hotspots.find(v=>v.id===this.selectedId);if(h){const cx=h.x+h.w/2,cy=h.y+h.h/2;g.lineStyle(1.5,red,.9);g.strokeCircle(cx,cy,Math.max(h.w,h.h)*.55);g.lineStyle(1,red,.45);g.strokeCircle(cx,cy,Math.max(h.w,h.h)*.68);}}
+  this.add.text(180,466,roomCaption,{fontFamily:"monospace",fontSize:"8px",color:"#777264"}).setOrigin(.5);
+  if(this.selectedId){const h=hotspots.find(v=>v.id===this.selectedId);if(h){const cx=h.x+h.w/2,cy=h.y+h.h/2;g.lineStyle(1.5,red,.9);g.strokeCircle(cx,cy,Math.max(h.w,h.h)*.55);g.lineStyle(1,red,.45);g.strokeCircle(cx,cy,Math.max(h.w,h.h)*.68);}}
  }
 }
 function createGame(){
