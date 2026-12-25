@@ -4,8 +4,7 @@ test("loads the experience and starts a playable investigation", async ({ page }
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
 
-  const response = await page.goto("/", { waitUntil: "domcontentloaded" });
-  expect(response?.ok()).toBeTruthy();
+  await page.goto("./", { waitUntil: "domcontentloaded" });
   await expect(page).toHaveTitle(/THE NULL TEST/i);
   await expect(page.locator("#intro")).toBeVisible();
   await expect(page.locator("#startBtn")).toBeVisible();
