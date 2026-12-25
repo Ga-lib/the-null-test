@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#171713">
-  <meta name="description" content="THE NULL TEST — a hand-drawn psychological mystery about observation, absence, and the things that change when you look away.">
+  <meta name="theme-color" content="#07120c">
+  <meta name="description" content="THE NULL TEST — an analog-horror psychological mystery about observation, absence, and the things that change when you look away.">
   <title>THE NULL TEST</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 </head>
 <body>
   <main id="app">
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">N.</span><span>NULL ARCHIVE</span><span class="brand-case">CASE 001</span></div>
-      <button id="soundBtn" class="small-btn" aria-label="Toggle sound">♫ SOUND ON</button>
+      <div class="brand"><span class="brand-mark">N.</span><span>NULL RESEARCH NETWORK</span><span class="brand-case">CASE 001</span></div>
+      <button id="soundBtn" class="small-btn" aria-label="Toggle sound">◖ AUDIO: ON</button>
     </header>
     <section id="intro" class="intro">
       <div class="intro-grain"></div>
-      <p class="eyebrow">DEPARTMENT OF UNEXPLAINED EVENTS <span>— ARCHIVE 09</span></p>
-      <div class="title-lockup"><p class="title-index">FILE NO. 001 / CLASSIFIED</p><h1>THE NULL<br><em>TEST</em></h1><div class="title-stamp">DO NOT<br>LOOK AWAY</div></div>
+      <p class="eyebrow">NULL RESEARCH NETWORK <span>— SIGNAL 09</span></p>
+      <div class="title-lockup"><p class="title-index">TERMINAL 01 / RESTRICTED ACCESS</p><h1>THE NULL<br><em>TEST</em></h1><div class="title-stamp">SIGNAL<br>UNSTABLE</div></div>
       <p class="subtitle">A room changes when<br>you stop watching.</p>
       <div class="intro-divider"><span></span><i>✳</i><span></span></div>
       <p class="story">You wake inside an observation room sealed for eleven years. Three clocks are running. The report says the room is empty.</p>
@@ -29,18 +29,18 @@
       <details class="field-guide"><summary>HOW TO PLAY <span>＋</span></summary><p>Tap objects to inspect them. Observe what is present, then look away and wait. Changes are recorded in your field log. Nothing in this room moves without a reason.</p></details>
       <button id="startBtn" class="primary-btn"><span class="btn-icon">▶</span><span>ENTER THE ROOM</span><span class="btn-arrow">↗</span></button>
       <p class="micro">HEADPHONES RECOMMENDED · PORTRAIT EXPERIENCE</p>
-      <div class="intro-bottom">PROPERTY OF ARCHIVE 09 <span>●</span> UNAUTHORIZED EXIT PROHIBITED</div>
+      <div class="intro-bottom">NULL RESEARCH NETWORK <span>●</span> OBSERVATION SESSION ACTIVE</div>
     </section>
     <section id="game" class="hidden">
       <div class="game-hud">
-        <div class="hud-location"><span class="live-dot"></span><div><b>OBSERVATION ROOM</b><small>SECTOR 01 / SEALED</small></div></div>
+        <div class="hud-location"><span class="live-dot"></span><div><b>TEST CHAMBER</b><small>CAMERA 01 / SIGNAL LIVE</small></div></div>
         <div class="hud-readout"><small>TEST CYCLE</small><strong id="cycleLabel">00</strong></div>
         <div class="hud-readout evidence-readout"><small>CLUES</small><strong id="evidenceCount">00 / 07</strong></div>
       </div>
       <div class="scene-frame">
-        <div class="scene-topline"><span><b class="camera-symbol">◉</b> CAM 01 <span class="camera-divider">/</span> LIVE FEED</span><span class="rec-label">REC <i></i></span></div>
+        <div class="scene-topline"><span><b class="camera-symbol">◉</b> CAM 01 <span class="camera-divider">/</span> ANALOG FEED</span><span class="rec-label">REC <i></i></span></div>
         <div id="stage-wrap"><div id="stage"></div></div>
-        <div class="scene-bottomline"><span id="sceneHint">SELECT AN OBJECT TO INSPECT</span><span>02:17 AM <b>///</b></span></div>
+        <div class="scene-bottomline"><span id="sceneHint">SELECT AN OBJECT TO INSPECT</span><span>02:17 AM <b>▰▰▱</b></span></div>
         <div class="scene-vignette"></div>
       </div>
       <div class="status-row" role="status" aria-live="polite"><span class="status-led"></span><span class="status-prefix">SYSTEM</span><span class="status-separator">—</span><span id="statusText">The room is still.</span></div>
@@ -56,7 +56,7 @@
         <p id="objectText">Tap an object in the room to examine it.</p>
         <div id="objectActions"></div>
       </div>
-      <div class="game-foot"><span>NULL ARCHIVE © 09</span><span>OBSERVATION IS NOT PROOF</span></div>
+      <div class="game-foot"><span>NRN // TERMINAL 01</span><span>SIGNAL MAY BE COMPROMISED</span></div>
     </section>
     <section id="modal" class="modal hidden" aria-live="polite"><div class="paper-panel modal-card"><button id="modalClose" class="modal-close" aria-label="Close">×</button><div id="modalContent"></div></div></section>
   </main>
