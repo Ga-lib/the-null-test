@@ -1,12 +1,12 @@
 # THE NULL TEST
 
-A mobile-first analog-horror psychological mystery built with Phaser 3 and vanilla JavaScript.
+A complete, mobile-first analog-horror psychological mystery built with Phaser 3 and vanilla JavaScript.
 
 ## Play
 
 https://ga-lib.github.io/the-null-test/
 
-This is an early playable prototype. Progress is stored locally in the browser that you use to play.
+The complete five-chapter experience includes eight main endings, a replay archive, three persistent secrets, and an additional hidden finale. Progress is stored locally in the browser that you use to play.
 
 ## Field guide
 
