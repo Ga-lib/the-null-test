@@ -3,7 +3,7 @@ const DEFAULT_STATE = {
   chairMoved: false, deskOpened: false, doorUnlocked: false, ending: null,
   clockStates: [2, 5, 8], lastAction: "", hypothesis: "", chapter: 1,
   archiveCycle: 0, archiveObserved: [], archiveObservedThisCycle: [], archiveEvidence: [], archiveNotes: [],
-  archiveTapePlayed: false, archiveFileDecoded: false, archiveDoorUnlocked: false, archiveEnding: null
+  archiveTapePlayed: false, archiveFileDecoded: false, archiveDoorUnlocked: false, archiveEnding: null, archiveHypothesis: ""
 };
 export class Investigation {
   constructor(saved = null) {
@@ -162,7 +162,7 @@ export class Investigation {
   }
   chooseArchiveEnding(choice) {
     const s = this.state;
-    if (!s.archiveDoorUnlocked || s.archiveEvidence.length < 4 || !["A", "B"].includes(choice)) return false;
+    if (!s.archiveDoorUnlocked || s.archiveEvidence.length < 4 || !["A", "B"].includes(choice) || s.archiveEnding) return false;
     s.archiveEnding = choice;
     this.addArchiveEvidence("archive-interpretation", choice === "A"
       ? "Final archive interpretation: the network stores memories and plays them back as evidence."
