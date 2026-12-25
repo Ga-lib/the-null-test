@@ -303,12 +303,19 @@ test("case backup round-trips a completed investigation and rejects invalid file
   assert.throws(()=>Investigation.importBackup({format:"other",backupVersion:1,state:{}}),/supported/);
 });
 
-test("hidden origin chapter requires all three secrets and stores a unique three-answer verdict",()=>{
+test("hidden origin chapter requires the full room puzzle before recording a verdict",()=>{
  const g=new Investigation();
  assert.equal(g.originRoomStatus().unlocked,false);
  assert.equal(g.answerOriginStage(0,"A").ok,false);
  g.state.unlockedSecrets=["ghost-session","zero-file","observer-signature"];
- assert.equal(g.answerOriginStage(1,"A").ok,false);
+ assert.equal(g.answerOriginStage(0,"A").ok,false);
+ assert.equal(g.beginOriginRoom().ok,true);
+ assert.equal(g.answerOriginStage(0,"A").ok,false);
+ g.observeOrigin("originTerminal");g.observeOrigin("signalMirror");g.waitOrigin();
+ assert.ok(g.state.originEvidence.includes("borrowed-shadow"));
+ assert.equal(g.interactOrigin("recordPedestal").ok,true);
+ g.observeOrigin("observationWindow");
+ assert.equal(g.interactOrigin("originDoor").ok,true);
  assert.equal(g.answerOriginStage(0,"A").ok,true);
  assert.equal(g.answerOriginStage(2,"B").ok,false);
  assert.equal(g.answerOriginStage(1,"B").ok,true);
@@ -348,4 +355,9 @@ test("origin door remains locked until environmental evidence is complete",()=>{
  const g=new Investigation({unlockedSecrets:["ghost-session","zero-file","observer-signature"]});
  g.beginOriginRoom();g.observeOrigin("originTerminal");g.observeOrigin("signalMirror");g.waitOrigin();g.interactOrigin("recordPedestal");
  assert.equal(g.interactOrigin("originDoor").ok,false);
+});
+
+test("replay merges an already archived Origin Room verdict instead of duplicating the run",()=>{
+ const g=new Investigation();Object.assign(g.state,{ending:"A",archiveEnding:"B",interviewEnding:"A",finalOutcome:"THE COUNTERFEIT MEMORY",transmissionEnding:"B",trueEnding:"THE LAST RECEIVER",trueEndingText:"Final receiver.",originEnding:"THE ORIGIN IS THE PLAYER",replayCount:0,completedRuns:[{run:1,originEnding:"THE ORIGIN IS THE PLAYER"}]});
+ assert.equal(g.startReplay(),true);assert.equal(g.state.completedRuns.length,1);assert.equal(g.state.completedRuns[0].signature,"ABA");assert.equal(g.state.completedRuns[0].originEnding,"THE ORIGIN IS THE PLAYER");
 });
