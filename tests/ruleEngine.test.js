@@ -117,3 +117,13 @@ test("schema v2 saves migrate without losing Chapter 1 progress", () => {
   assert.equal(old.state.archiveEvidence.length,0);
   assert.equal(old.state.chapter,1);
 });
+
+test("FILE 00 opens after both feeds are inspected and the tape is played", () => {
+  const game = new Investigation();
+  game.observeArchive("monitorA");
+  game.observeArchive("monitorB");
+  game.playArchiveTape();
+  assert.equal(game.decodeArchiveFile().ok, true);
+  assert.equal(game.state.archiveEvidence.includes("duplicate-feed"), true);
+  assert.equal(game.state.archiveEvidence.includes("file-zero"), true);
+});
