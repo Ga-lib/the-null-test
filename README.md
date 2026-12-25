@@ -69,3 +69,8 @@ Collect all three permanent secret records (GHOST SESSION, ZERO FILE, and OBSERV
 ## Chapter 5 — The Origin Room (playable hidden chapter)
 
 The Origin Room is a separate environmental investigation, unlocked only after all three permanent secret records are recovered. Inspect the terminal and signal mirror, leave the mirror unwatched for an interval, recover the authorless spool, then inspect the observation window to complete the four-record puzzle and open the exit. The three-question origin interrogation is gated behind the environmental finale. Progress is saved locally and included in case backups.
+
+
+## Release 1.0.0 — installation and final chapter polish
+
+THE NULL TEST can be installed from a compatible mobile browser using **Add to Home Screen** / **Install app**. The web app manifest provides the app name, standalone display mode, theme color, and original icon. The service worker caches the local game shell and artwork for repeat visits. The first visit requires an internet connection for the external Phaser runtime and web fonts. Chapter 5 has accessible object controls and a four-record evidence gate before the final origin verdict.
