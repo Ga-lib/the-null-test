@@ -47,10 +47,10 @@ class RoomScene extends Phaser.Scene {
  drawRoom(){
   this.children.removeAll(true);
   const g=this.add.graphics();
-  const ink=0x39372f, faded=0x8f8774, red=0x8d3b32, paper=0xe2dac7, light=0xeee7d6;
+  const ink=0x8edb8c, faded=0x3f8c4d, red=0xf05b50, paper=0x061009, light=0x0c1b10;
   // Paper and irregular pencil frame.
   g.fillStyle(paper,1);g.fillRect(0,0,360,480);
-  g.lineStyle(1,0xb8ae98,.45);
+  g.lineStyle(1,0x367444,.45);
   for(let i=0;i<34;i++){
    const x=18+(i*47)%326,y=24+(i*83)%430;
    g.lineBetween(x,y,x+3+(i%4),y-2+(i%3));
@@ -78,32 +78,32 @@ class RoomScene extends Phaser.Scene {
    g.lineStyle(1,red,.9);g.lineBetween(x,y,x+Math.cos(a+1.7)*10,y+Math.sin(a+1.7)*10);
    g.fillStyle(red,1);g.fillCircle(x,y,2);
    g.lineStyle(1,faded,.35);g.lineBetween(x-13,y-17,x-8,y-20);g.lineBetween(x+13,y+17,x+17,y+14);
-   this.add.text(x,y+34,"CLOCK "+n,{fontFamily:"monospace",fontSize:"8px",color:"#514b3e"}).setOrigin(.5);
+   this.add.text(x,y+34,"CLOCK "+n,{fontFamily:"monospace",fontSize:"8px",color:"#8edb8c"}).setOrigin(.5);
   };
   drawClock(105,112,"A");drawClock(180,112,"B");drawClock(255,112,"C");
   // Desk with a visible drawer seam and worn edges.
-  g.lineStyle(2,ink,1);g.fillStyle(0xc9bea7,1);g.fillRoundedRect(104,224,152,76,2);g.strokeRoundedRect(104,224,152,76,2);
+  g.lineStyle(2,ink,1);g.fillStyle(0x102718,1);g.fillRoundedRect(104,224,152,76,2);g.strokeRoundedRect(104,224,152,76,2);
   g.lineStyle(1,faded,.8);g.lineBetween(108,247,252,247);g.strokeRect(158,263,44,27);
   g.lineStyle(1,red,.75);g.strokeCircle(180,275,2);
   g.lineStyle(1,faded,.55);for(let i=0;i<5;i++)g.lineBetween(113+i*7,229,110+i*7,239);
   // Chair exists in one place only; its new position is a state change, not a duplicate.
   const chairMoved=run.state.ending==="B"?false:run.state.chairMoved;
   const cx=chairMoved?273:180,cy=chairMoved?345:346;
-  g.lineStyle(2,ink,1);g.fillStyle(0xb9ad94,1);g.fillRoundedRect(cx-27,cy-17,54,13,1);g.strokeRoundedRect(cx-27,cy-17,54,13,1);
+  g.lineStyle(2,ink,1);g.fillStyle(0x0c2112,1);g.fillRoundedRect(cx-27,cy-17,54,13,1);g.strokeRoundedRect(cx-27,cy-17,54,13,1);
   g.lineStyle(2,ink,1);g.lineBetween(cx-22,cy-4,cx-26,cy+25);g.lineBetween(cx+22,cy-4,cx+26,cy+25);
   g.lineStyle(1,faded,.8);g.lineBetween(cx-19,cy+3,cx+19,cy+3);
   // Door, label, and the red seal that changes when unlocked.
-  g.lineStyle(2,ink,1);g.fillStyle(0xd1c6af,1);g.fillRect(284,205,34,100);g.strokeRect(284,205,34,100);
+  g.lineStyle(2,ink,1);g.fillStyle(0x102718,1);g.fillRect(284,205,34,100);g.strokeRect(284,205,34,100);
   g.lineStyle(1,faded,.8);g.strokeRect(289,210,24,90);g.lineBetween(290,218,312,218);
   g.lineStyle(2,red,1);g.strokeCircle(305,258,4);
   if(run.state.doorUnlocked&&run.state.ending!=="B"){g.lineStyle(2,red,1);g.lineBetween(284,205,318,205);g.lineBetween(318,205,318,305);g.lineStyle(1,red,.7);g.lineBetween(287,210,270,195);}
   // Field notebook.
-  g.lineStyle(2,red,.9);g.fillStyle(0xd8cbb3,1);g.fillRoundedRect(54,422,84,27,2);g.strokeRoundedRect(54,422,84,27,2);
+  g.lineStyle(2,red,.9);g.fillStyle(0x0c2112,1);g.fillRoundedRect(54,422,84,27,2);g.strokeRoundedRect(54,422,84,27,2);
   g.lineStyle(1,ink,.7);g.lineBetween(63,426,63,445);g.lineBetween(69,429,129,429);g.lineBetween(69,435,121,435);
-  this.add.text(96,454,"FIELD LOG",{fontFamily:"monospace",fontSize:"8px",color:"#8d3b32"}).setOrigin(.5);
-  this.add.text(180,35,"OBSERVATION ROOM 01",{fontFamily:"monospace",fontSize:"9px",color:"#8d3b32"}).setOrigin(.5);
-  const roomCaption=run.state.ending==="A"?"REPORT FILED · NULL OBSERVATION":(run.state.ending==="B"?"REPORT FILED · ENVIRONMENT FEEDBACK":"TAP AN OBJECT TO EXAMINE");
-  this.add.text(180,466,roomCaption,{fontFamily:"monospace",fontSize:"8px",color:"#777264"}).setOrigin(.5);
+  this.add.text(96,454,"FIELD LOG",{fontFamily:"monospace",fontSize:"8px",color:"#f05b50"}).setOrigin(.5);
+  this.add.text(180,35,"TEST CHAMBER 01",{fontFamily:"monospace",fontSize:"9px",color:"#f05b50"}).setOrigin(.5);
+  const roomCaption=run.state.ending==="A"?"REPORT FILED · NULL OBSERVATION":(run.state.ending==="B"?"REPORT FILED · ENVIRONMENT FEEDBACK":"SIGNAL ACTIVE // AWAITING INPUT");
+  this.add.text(180,466,roomCaption,{fontFamily:"monospace",fontSize:"8px",color:"#5eaa69"}).setOrigin(.5);
   if(this.selectedId){const h=hotspots.find(v=>v.id===this.selectedId);if(h){const cx=h.x+h.w/2,cy=h.y+h.h/2;g.lineStyle(1.5,red,.9);g.strokeCircle(cx,cy,Math.max(h.w,h.h)*.55);g.lineStyle(1,red,.45);g.strokeCircle(cx,cy,Math.max(h.w,h.h)*.68);}}
  }
 }
