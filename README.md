@@ -4,35 +4,33 @@ A mobile-first, hand-drawn psychological mystery built with Phaser 3 and vanilla
 
 ## Play
 
-Open the published game on a phone or desktop:
 https://ga-lib.github.io/the-null-test/
 
-The game is an early playable prototype. Progress is stored in the current browser using localStorage.
+This is an early playable prototype. Progress is stored locally in the browser that you use to play.
 
-## Play locally
+## Field guide
 
-Serve the repository root with any static web server and open index.html. Phaser is loaded from jsDelivr, so an internet connection is needed.
+- **OBSERVE** records an object as watched during the current interval. Looking at an opened desk again can reveal new evidence.
+- **INTERACT** performs available actions. The desk drawer becomes accessible after the chair moves; the exit lock can be tested after recovering the desk record and enough evidence.
+- **WAIT** advances the experiment. Changes happen only when relevant objects are unattended.
+- **JOURNAL** reviews collected evidence and stores a hypothesis. A hypothesis is not proof.
+- **PAUSE** lets you resume or erase the local case file.
 
-## Controls
+The intended investigation is not a linear checklist. Compare the three clocks, test what changes when you look away, inspect the desk after the chair moves, then revisit the opened drawer before filing a final interpretation.
 
-- **OBSERVE:** tap an object to inspect it and record that it was watched during the current interval.
-- **INTERACT:** tap an object to reveal available actions, such as examining the desk drawer or testing the exit lock.
-- **WAIT:** advance the experiment. Unattended objects may change.
-- **JOURNAL:** review evidence and save a hypothesis.
-- **PAUSE:** resume or erase the local case file.
+## Evidence and endings
 
-The distinction matters: observing an object changes the experiment's record; interacting with it performs an available action.
+Chapter 1 contains seven possible evidence entries, including a contradictory second message in the desk. The exit leads to two competing interpretations:
 
-## Current playable slice
+- **The Facility Test:** the room is a controlled experiment measuring the observer.
+- **The Adaptive Room:** something in the room learned to imitate the observer.
 
-Chapter 1 contains one observation room, three clocks, a desk, a movable chair, a locked exit, a field notebook, deterministic hidden rules, an evidence journal, a hypothesis field, local saves, and two possible interpretations.
-
-The intended evidence path is to compare the clocks, leave objects unattended across intervals, examine the desk drawer after the chair moves, then test the exit lock.
+Your selected interpretation is saved with the case file.
 
 ## Development
 
 - No paid services or API keys.
 - Room art is drawn with Phaser Graphics.
 - Phaser 3 is loaded from jsDelivr.
-- GitHub Actions runs syntax checks and Node tests, then publishes the site to GitHub Pages.
-- The game is a prototype, not a finished release.
+- GitHub Actions checks JavaScript syntax, runs the rule-engine tests, and deploys to GitHub Pages.
+- The service worker caches the core game files for repeat visits; the initial load needs an internet connection.
