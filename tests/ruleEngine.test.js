@@ -332,7 +332,7 @@ test("origin room requires three secrets and its complete environmental puzzle",
  assert.equal(g.beginOriginRoom().ok,true);
  g.observeOrigin("originTerminal");g.observeOrigin("signalMirror");
  assert.equal(g.interactOrigin("recordPedestal").ok,false);
- g.waitOrigin();g.waitOrigin();
+ g.waitOrigin();
  assert.ok(g.state.originEvidence.includes("borrowed-shadow"));
  assert.equal(g.interactOrigin("recordPedestal").ok,true);
  g.observeOrigin("observationWindow");
