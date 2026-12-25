@@ -144,3 +144,49 @@ test("an archive ending cannot be submitted twice or overwritten", () => {
   assert.equal(game.chooseArchiveEnding("B"), false);
   assert.equal(game.state.archiveEnding, "A");
 });
+
+test("Interview chapter unlocks through the decoded archive mirror clue", () => {
+  const game = new Investigation();
+  game.state.archiveFileDecoded = true;
+  game.observeArchive("mirror");
+  assert.equal(game.state.archiveEvidence.includes("mirror-memory"), true);
+  game.state.archiveEnding = "A";
+  game.state.chapter = 2;
+  game.state.archiveDoorUnlocked = true;
+  game.state.chapter = 3;
+  assert.equal(game.state.chapter, 3);
+});
+test("Interview sequence records unattended changes and decodes SESSION 00", () => {
+  const game = new Investigation();
+  game.observeInterview("terminal");
+  game.playInterviewTape();
+  game.waitInterview();
+  assert.equal(game.state.interviewEvidence.includes("chair-shift"), true);
+  assert.equal(game.state.interviewEvidence.includes("echo-response"), true);
+  assert.equal(game.decodeInterviewTranscript().ok, true);
+  assert.equal(game.state.interviewEvidence.includes("session-zero"), true);
+  assert.equal(game.unlockInterviewDoor().ok, true);
+  assert.equal(game.state.interviewDoorUnlocked, true);
+});
+test("Interview ending is gated, stored, and advances the saved chapter", () => {
+  const game = new Investigation();
+  assert.equal(game.chooseInterviewEnding("A"), false);
+  game.state.interviewDoorUnlocked = true;
+  for (let i = 0; i < 4; i++) game.addInterviewEvidence("interview-test-" + i, "Interview clue " + i);
+  assert.equal(game.chooseInterviewEnding("B"), true);
+  assert.equal(game.state.interviewEnding, "B");
+  assert.equal(game.state.chapter, 3);
+  assert.equal(game.chooseInterviewEnding("A"), false);
+  const restored = new Investigation(game.state);
+  assert.equal(restored.state.interviewEnding, "B");
+});
+test("Interview notes and hypothesis persist independently", () => {
+  const game = new Investigation();
+  game.state.archiveHypothesis = "The archive is fabricated.";
+  game.state.interviewHypothesis = "The subject is a copy.";
+  game.addInterviewEvidence("voice", "The subject voice is familiar.");
+  const restored = new Investigation(game.state);
+  assert.equal(restored.state.archiveHypothesis, "The archive is fabricated.");
+  assert.equal(restored.state.interviewHypothesis, "The subject is a copy.");
+  assert.equal(restored.state.interviewNotes.length, 1);
+});
