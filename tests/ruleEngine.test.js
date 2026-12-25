@@ -27,10 +27,15 @@ test("matching clock observations reveal a shared mark",()=>{
  assert.equal(game.has("paired-time"),true);
 });
 
-test("desk evidence requires the chair to have moved and the desk to be examined",()=>{
+test("desk inspection alone does not open the drawer; interaction is required",()=>{
  const game=new Investigation();
  game.wait();game.wait();
  game.observe("desk");game.wait();game.wait();
+ assert.equal(game.state.chairMoved,true);
+ assert.equal(game.has("desk-record"),false);
+ assert.equal(game.state.deskOpened,false);
+ game.state.deskOpened=true;
+ game.addEvidence("desk-record","A carbon copy describes an observer absent from the staff register.");
  assert.equal(game.has("desk-record"),true);
 });
 
