@@ -13,3 +13,60 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px so
 @media(min-width:600px){#app{min-height:100dvh;border-left:1px solid #29271f;border-right:1px solid #29271f}.intro{padding-left:22px;padding-right:22px}#stage{max-height:540px}}
 @media(max-height:740px){.game-hud{height:49px}.scene-frame{margin-top:7px}.scene-topline,.scene-bottomline{height:14px}#stage{max-height:43dvh;min-height:240px}.controls{padding:7px 0}.controls button{min-height:49px}.inspector{min-height:76px;padding:8px 11px}.inspector p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* --- Game-first interface refinement --- */
+#app{width:min(100%,620px);padding-left:clamp(12px,3.2vw,22px);padding-right:clamp(12px,3.2vw,22px)}
+#game{min-height:calc(100dvh - 58px)}
+.game-hud{height:62px;gap:clamp(9px,3vw,18px);border-bottom-color:#504a3a}
+.hud-location b{font-size:10px;letter-spacing:1.3px}
+.hud-location small,.hud-readout small{font-size:7px;color:#8e8776;letter-spacing:1.2px}
+.hud-readout{padding-left:clamp(8px,2vw,14px)}
+.hud-readout strong{font-size:21px;color:#eee4cf;text-shadow:0 0 14px #c6a97c33}
+.evidence-readout strong{font:15px 'IBM Plex Mono',monospace;color:#c9b995}
+.scene-frame{margin-top:14px;padding:8px;background:linear-gradient(135deg,#c9bea8,#e3dac6 50%,#b7aa91);border:1px solid #897e68;box-shadow:0 13px 36px #0009,0 0 0 3px #242219,0 0 0 4px #655a45}
+.scene-topline,.scene-bottomline{height:20px;font-size:7px;font-weight:500;color:#6c624e;letter-spacing:1.4px}
+.camera-symbol{font-size:10px;color:#8e4137;margin-right:5px}.camera-divider{color:#aa9c82;margin:0 4px}.rec-label{color:#8e3e34}.rec-label i{width:6px;height:6px}
+#stage-wrap{border:1px solid #958a73;box-shadow:inset 0 0 0 2px #e9dfcb;background:#ded5c2}
+#stage{aspect-ratio:3/4;max-height:min(57dvh,650px);min-height:300px}
+#stage canvas{filter:contrast(1.08) sepia(.12) saturate(.82)}
+.scene-vignette{inset:28px 8px;box-shadow:inset 0 0 58px #17150f88,inset 0 0 9px #17150f66}
+.status-row{min-height:40px;border-bottom:1px solid #494333;gap:8px}
+.status-prefix{font-size:7px;letter-spacing:1.3px;color:#a95a4d}
+.status-separator{color:#625b4b;font-size:10px}
+#statusText{font-size:13px;color:#d4c8b1}
+.controls{gap:7px;padding:11px 0 9px}
+.controls button{position:relative;min-height:61px;border-radius:2px;border-color:#514a39;background:linear-gradient(180deg,#29271f 0%,#1a1914 100%);box-shadow:0 3px 0 #090908, inset 0 1px #ffffff09}
+.controls button .control-icon{font-size:22px;line-height:23px;color:#d1c3a5}
+.controls button>span:last-child{font-size:7px;letter-spacing:1.3px;color:#a59b84}
+.controls button[data-action="wait"]{border-color:#995044;background:linear-gradient(180deg,#4a2c25,#2a1b17);box-shadow:0 3px 0 #100c0a,inset 0 1px #e4a39422}
+.controls button[data-action="wait"] .control-icon{color:#e08a78}
+.controls button.active{border-color:#c16a5b;background:linear-gradient(180deg,#4c3028,#2d1e19);box-shadow:0 3px 0 #100c0a,inset 0 -2px #bd6657}
+.controls button.active>span:last-child{color:#f0d8c8}
+.inspector{min-height:100px;padding:13px 15px 14px;border:1px solid #5a513e;background:linear-gradient(120deg,#28251e,#1a1914 75%);box-shadow:inset 3px 0 #a74d41,0 5px 18px #0003;transition:border-color .2s}
+.inspector-head{font-size:9px;letter-spacing:1.7px}
+.inspector p{font-size:15px;line-height:1.55;color:#e0d4bd;margin:10px 0 3px}
+.action-row button,.choice-btn{border-color:#796348;background:linear-gradient(180deg,#46372a,#30251d);color:#f0ddc1;padding:11px 13px;font-size:8px;letter-spacing:1.2px;box-shadow:0 2px 0 #0e0d0a}
+.game-foot{padding:11px 2px 5px;color:#77705e}
+.modal-card{background:linear-gradient(145deg,#29261e,#191813);border-color:#75684f}
+.modal-card h2{color:#eee2cb}
+.modal-card p,.modal-card li{color:#c6baa3}
+.primary-btn{font-weight:600;letter-spacing:1.7px}
+@media(max-height:740px){
+ #game{min-height:calc(100dvh - 55px)}
+ .game-hud{height:51px}
+ .scene-frame{margin-top:9px;padding:6px}
+ .scene-topline,.scene-bottomline{height:16px}
+ #stage{max-height:46dvh;min-height:230px}
+ .controls{padding:7px 0}.controls button{min-height:51px}
+ .inspector{min-height:82px;padding:9px 12px}
+ .inspector p{font-size:13px;margin:6px 0 2px}
+}
+@media(max-width:380px){.brand{gap:6px;font-size:8px}.brand-case{padding-left:6px}.hud-location b{font-size:8px}.hud-location small{font-size:6px}.controls{gap:4px}.controls button{min-height:52px}}
+@media(prefers-reduced-motion:no-preference){
+ .scene-frame{animation:scene-arrive .55s ease-out both}
+ .inspector{animation:panel-arrive .28s ease-out both}
+ .controls button{transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}
+ .controls button:active{transform:translateY(2px)}
+}
+@keyframes scene-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes panel-arrive{from{opacity:.75;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
