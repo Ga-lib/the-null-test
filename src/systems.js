@@ -1,13 +1,15 @@
 const DEFAULT_STATE = {
-  schemaVersion: 2, cycle: 0, observed: [], observedThisCycle: [], evidence: [], notes: [],
+  schemaVersion: 3, cycle: 0, observed: [], observedThisCycle: [], evidence: [], notes: [],
   chairMoved: false, deskOpened: false, doorUnlocked: false, ending: null,
-  clockStates: [2, 5, 8], lastAction: "", hypothesis: ""
+  clockStates: [2, 5, 8], lastAction: "", hypothesis: "", chapter: 1,
+  archiveCycle: 0, archiveObserved: [], archiveObservedThisCycle: [], archiveEvidence: [], archiveNotes: [],
+  archiveTapePlayed: false, archiveFileDecoded: false, archiveDoorUnlocked: false, archiveEnding: null
 };
 export class Investigation {
   constructor(saved = null) {
     const source = saved && typeof saved === "object" ? saved : {};
-    this.state = { ...DEFAULT_STATE, ...source, schemaVersion: 2 };
-    for (const key of ["observed", "observedThisCycle", "evidence", "notes"]) {
+    this.state = { ...DEFAULT_STATE, ...source, schemaVersion: 3 };
+    for (const key of ["observed", "observedThisCycle", "evidence", "notes", "archiveObserved", "archiveObservedThisCycle", "archiveEvidence", "archiveNotes"]) {
       this.state[key] = Array.isArray(source[key]) ? [...source[key]] : [...DEFAULT_STATE[key]];
     }
     this.state.clockStates = Array.isArray(source.clockStates) && source.clockStates.length === 3
@@ -88,6 +90,85 @@ export class Investigation {
     if (id === "door") return s.doorUnlocked ? "EXIT · The lock has released. The door opens into a darkness that smells of rain." : "DOOR · No handle on this side. A narrow label reads: SUBJECT MUST CONFIRM.";
     if (id === "notebook") return "FIELD NOTEBOOK · The previous investigator wrote one sentence: “Absence is also a measurement.”";
     return "Nothing unusual.";
+  }
+  observeArchive(id) {
+    const s = this.state;
+    if (!s.archiveObserved.includes(id)) s.archiveObserved.push(id);
+    if (!s.archiveObservedThisCycle.includes(id)) s.archiveObservedThisCycle.push(id);
+    s.lastAction = "observed archive " + id;
+    if (id === "mirror" && s.archiveFileDecoded) {
+      this.addArchiveEvidence("mirror-memory", "The mirror shows the archive technician standing behind you. The room log says the technician died before this facility was built.");
+    }
+    this.save();
+    return this.describeArchive(id);
+  }
+  describeArchive(id) {
+    const s = this.state;
+    if (id === "monitorA") return "MONITOR A · CAMERA 04. The archive corridor is empty. Timestamp: 03:14:08.";
+    if (id === "monitorB") return "MONITOR B · CAMERA 04. The same corridor, from a different angle. Timestamp: 03:14:08.";
+    if (id === "recorder") return s.archiveTapePlayed ? "TAPE RECORDER · The cassette has stopped. A voice on the tape used your exact words before you entered the room." : "TAPE RECORDER · A labelled cassette waits inside. Its handwritten label carries today's date.";
+    if (id === "cabinet") return s.archiveFileDecoded ? "CABINET · FILE 00 is open. Its subject photograph has been removed." : "CABINET · A locked drawer marked FILE 00. The keypad has two worn keys: PLAY and RECALL.";
+    if (id === "mirror") return "MIRROR · The glass is dark enough to reflect the room. Your reflection seems a fraction late.";
+    if (id === "archiveDoor") return s.archiveDoorUnlocked ? "ARCHIVE EXIT · The magnetic lock is released. Beyond it, a voice repeats the last sentence you thought but never said aloud." : "ARCHIVE EXIT · A sealed fire door. The panel reads: MEMORY INTEGRITY REQUIRED.";
+    return "Nothing unusual.";
+  }
+  addArchiveEvidence(id, text) {
+    const s = this.state;
+    if (s.archiveEvidence.includes(id)) return false;
+    s.archiveEvidence.push(id);
+    s.archiveNotes.push({ cycle: s.archiveCycle, id, text });
+    this.save();
+    return true;
+  }
+  waitArchive() {
+    const s = this.state;
+    s.archiveCycle += 1;
+    if (s.archiveObserved.includes("monitorA") && s.archiveObserved.includes("monitorB") && !s.archiveEvidence.includes("duplicate-feed")) {
+      this.addArchiveEvidence("duplicate-feed", "Two cameras show different angles, but their timestamps and every moving shadow are identical. One feed may be a copy of the other.");
+    }
+    if (!s.archiveObservedThisCycle.includes("recorder") && s.archiveTapePlayed && !s.archiveEvidence.includes("tape-reversal")) {
+      this.addArchiveEvidence("tape-reversal", "While unattended, the cassette rewound itself. The final voice now says: DO NOT TRUST THE FIRST MEMORY.");
+    }
+    s.archiveObservedThisCycle = [];
+    s.lastAction = "waited in archive";
+    this.save();
+  }
+  playArchiveTape() {
+    const s = this.state;
+    if (s.archiveTapePlayed) return { ok: false, message: "The cassette has already been played. Its reels are still warm." };
+    s.archiveTapePlayed = true;
+    this.addArchiveEvidence("voiceprint", "The recording contains your voice describing the archive, recorded before you knew it existed.");
+    this.save();
+    return { ok: true, message: "The tape plays. The voice is yours, but the recording predates your arrival." };
+  }
+  decodeArchiveFile() {
+    const s = this.state;
+    if (!s.archiveTapePlayed || !s.archiveEvidence.includes("duplicate-feed")) return { ok: false, message: "FILE 00 remains sealed. Compare both camera feeds and play the cassette first." };
+    if (s.archiveFileDecoded) return { ok: false, message: "FILE 00 is already open." };
+    s.archiveFileDecoded = true;
+    this.addArchiveEvidence("file-zero", "FILE 00 contains a transcript of this investigation. The final page is dated tomorrow and describes a choice you have not made.");
+    this.save();
+    return { ok: true, message: "FILE 00 opens. The final page describes a choice you have not made yet." };
+  }
+  unlockArchiveDoor() {
+    const s = this.state;
+    if (!s.archiveFileDecoded || s.archiveEvidence.length < 4) return { ok: false, message: "The exit requires FILE 00 and four archive records." };
+    if (s.archiveDoorUnlocked) return { ok: false, message: "The archive exit is already unlocked." };
+    s.archiveDoorUnlocked = true;
+    this.addArchiveEvidence("archive-exit", "The exit panel accepts a memory that does not belong to you. The lock releases.");
+    this.save();
+    return { ok: true, message: "The lock releases. The panel has accepted someone else's memory." };
+  }
+  chooseArchiveEnding(choice) {
+    const s = this.state;
+    if (!s.archiveDoorUnlocked || s.archiveEvidence.length < 4 || !["A", "B"].includes(choice)) return false;
+    s.archiveEnding = choice;
+    this.addArchiveEvidence("archive-interpretation", choice === "A"
+      ? "Final archive interpretation: the network stores memories and plays them back as evidence."
+      : "Final archive interpretation: the network manufactures memories to make its records appear true.");
+    s.lastAction = "filed archive interpretation " + choice;
+    this.save();
+    return true;
   }
   chooseEnding(choice) {
     if (!this.state.doorUnlocked || this.state.evidence.length < 6 || !["A", "B"].includes(choice)) return false;
