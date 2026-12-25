@@ -262,3 +262,25 @@ test("all eight final paths create distinct persistent epilogue scenes", () => {
   }
   assert.equal(ids.size, 8);
 });
+
+test("hidden fourth chapter records a final carrier verdict and restores it", () => {
+  const game = new Investigation();
+  game.state.ending = "B";
+  game.state.archiveEnding = "A";
+  game.state.interviewEnding = "B";
+  game.state.chapter = 4;
+  assert.equal(game.playTransmissionTape().ok, true);
+  game.observeTransmission("console");
+  game.waitTransmission();
+  assert.equal(game.decodeTransmission().ok, true);
+  game.observeTransmission("wall");
+  game.observeTransmission("hatch");
+  assert.equal(game.state.transmissionEvidence.length >= 4, true);
+  assert.equal(game.unlockTransmissionDoor().ok, true);
+  assert.equal(game.chooseTransmissionEnding("A"), true);
+  assert.equal(game.state.trueEnding, "THE FIRST MESSAGE");
+  const restored = new Investigation(game.state);
+  assert.equal(restored.state.transmissionEnding, "A");
+  assert.equal(restored.state.chapter, 4);
+  assert.ok(restored.state.trueEndingText.includes("future listener"));
+});

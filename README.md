@@ -48,3 +48,7 @@ A third room becomes available only after completing the Memory Archive and insp
 ## Eight post-session epilogues
 
 The final interview now resolves into eight distinct epilogue scenes. Each three-choice path has its own visual composition, environmental reveal, and post-credit line. The selected epilogue is stored in the local case file and can be reopened when the completed investigation is resumed.
+
+## Chapter 4 — The Carrier Room (hidden finale)
+
+The fourth chapter unlocks after viewing the post-session epilogue. The receiver reel contains the three decisions from the completed case. Observe the console, play the reel, wait while the receiver is unattended, decode the carrier, and recover four records to open the floor hatch. The final choice reframes the entire investigation: either the rooms assembled a message for a future listener, or the listener was always part of the record.
