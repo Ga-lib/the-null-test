@@ -119,9 +119,9 @@ Offline availability is best-effort, not a guarantee that every browser will lau
 
 ### Useful project links
 
-- [Latest browser QA run](https://github.com/Ga-lib/the-null-test/actions/runs/51824271721)
-- [Latest game logic test run](https://github.com/Ga-lib/the-null-test/actions/runs/51824222137)
-- [Latest GitHub Pages deployment](https://github.com/Ga-lib/the-null-test/actions/runs/51824222101)
+- [Latest browser QA run](https://github.com/Ga-lib/the-null-test/actions/runs/51825464428)
+- [Latest game logic test run](https://github.com/Ga-lib/the-null-test/actions/runs/51825424635)
+- [Latest GitHub Pages deployment](https://github.com/Ga-lib/the-null-test/actions/runs/51825424582)
 
 ## Credits and project notes
 
