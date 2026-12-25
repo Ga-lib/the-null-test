@@ -25,11 +25,15 @@ Chapter 1 contains seven possible evidence entries, including a contradictory se
 - **The Facility Test:** the room is a controlled experiment measuring the observer.
 - **The Adaptive Room:** something in the room learned to imitate the observer.
 
-Your selected interpretation is saved with the case file.
+Your selected interpretation is saved with the case file and changes the evidence discovered in the Memory Archive. The archive interpretation then changes the Subject Interview. All three choices combine into one of eight distinct final outcomes.
+
+## Chapter 2 — Memory Archive
+
+The archive's camera feeds, cassette, and FILE 00 react to the Chapter 1 interpretation. The evidence is not identical across playthroughs: the facility-test path reveals an operator and calibration records, while the adaptive-room path reveals a learned shadow and imitation data.
 
 ## Chapter 3 — The Subject Interview (hidden)
 
-A third room becomes available only after completing the Memory Archive and inspecting the one-way mirror after FILE 00 is decoded. Follow the reflection to enter the interview room. Play the subject recording, wait for the room to respond, decode SESSION 00, and file a final interpretation. The chapter has its own evidence log and hypothesis.
+A third room becomes available only after completing the Memory Archive and inspecting the one-way mirror after FILE 00 is decoded. Follow the reflection to enter the interview room. Play the subject recording, wait for the room to respond, decode SESSION 00, and file a final interpretation. The chapter has its own evidence log and hypothesis. Its dialogue and subject recording reflect both earlier decisions. The final report combines all three choices into eight possible named outcomes.
 
 ## Development
 
