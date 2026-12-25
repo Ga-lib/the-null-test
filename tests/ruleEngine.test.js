@@ -63,7 +63,7 @@ test("saved investigations restore progress and tolerate older saves", () => {
   const restored = Investigation.load();
   assert.equal(restored.state.cycle, 1);
   assert.equal(restored.state.observed.includes("clock1"), true);
-  assert.equal(restored.state.schemaVersion, 7);
+  assert.equal(restored.state.schemaVersion, 8);
   const migrated = new Investigation({ cycle: 3, evidence: ["old-clue"] });
   assert.equal(migrated.state.observedThisCycle.length, 0);
   assert.equal(migrated.state.deskOpened, false);
@@ -111,7 +111,7 @@ test("Memory Archive ending is gated and persists", () => {
 });
 test("schema v2 saves migrate without losing Chapter 1 progress", () => {
   const old = new Investigation({schemaVersion:2,cycle:4,evidence:["silent-minute"],ending:"A"});
-  assert.equal(old.state.schemaVersion,7);
+  assert.equal(old.state.schemaVersion,8);
   assert.equal(old.state.cycle,4);
   assert.equal(old.state.ending,"A");
   assert.equal(old.state.archiveEvidence.length,0);
@@ -320,7 +320,7 @@ test("hidden origin chapter requires all three secrets and stores a unique three
 });
 test("schema v7 preserves v6 archives and initializes origin chapter",()=>{
  const g=new Investigation({schemaVersion:6,replayCount:2,unlockedSecrets:["ghost-session"]});
- assert.equal(g.state.schemaVersion,7);
+ assert.equal(g.state.schemaVersion,8);
  assert.deepEqual(g.state.originAnswers,[]);
  assert.equal(g.state.replayCount,2);
 });
