@@ -1,5 +1,5 @@
 const CACHE="null-test-v8";
-const FILES=["./","./index.html","./styles.css","./src/main.js","./src/systems.js"];
+const FILES=["./","./index.html","./styles.css","./src/main.js","./src/systems.js","./assets/chamber.svg"];
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
 });
