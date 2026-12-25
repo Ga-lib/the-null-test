@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="960" viewBox="0 0 360 480">
+<defs>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#17251e"/><stop offset="1" stop-color="#050b08"/></linearGradient>
+ <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#294437"/><stop offset=".5" stop-color="#10251a"/><stop offset="1" stop-color="#07120c"/></linearGradient>
+ <linearGradient id="screen" x2="0" y2="1"><stop stop-color="#183b2c"/><stop offset="1" stop-color="#020906"/></linearGradient>
+ <radialGradient id="phosphor"><stop stop-color="#9cff9a" stop-opacity=".3"/><stop offset="1" stop-color="#49ff78" stop-opacity="0"/></radialGradient>
+ <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 3.5H4" stroke="#000" stroke-opacity=".4"/></pattern>
+ <pattern id="grain" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M2 4l5-1m6 8l3-2M4 15l3-1" stroke="#8acb9a" stroke-opacity=".12" stroke-width=".7"/></pattern>
+ <filter id="blur"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect width="360" height="480" fill="#020604"/>
+<rect x="13" y="13" width="334" height="454" fill="url(#floor)" stroke="#7de38b" stroke-opacity=".55"/>
+<rect x="20" y="20" width="320" height="440" fill="url(#grain)"/>
+<path d="M20 20H340V65H20Z" fill="#152c20" stroke="#80c98a" stroke-opacity=".6"/>
+<path d="M20 26H340M24 32H336M20 20V460M340 20V460" stroke="#a7ffb0" stroke-opacity=".16"/>
+<path d="M30 64V180H45V203M330 64V180H315V203" stroke="#6eaa7b" stroke-width="3" stroke-opacity=".45" fill="none"/>
+<!-- dual surveillance monitors -->
+<g>
+ <rect x="29" y="78" width="132" height="106" rx="3" fill="#020604" stroke="#9aff9a" stroke-width="1.5"/>
+ <rect x="35" y="84" width="120" height="86" fill="url(#screen)" stroke="#427c55"/>
+ <rect x="35" y="84" width="120" height="86" fill="url(#phosphor)"/>
+ <path d="M43 145H147M43 151H147" stroke="#6eaf78" stroke-opacity=".3"/>
+ <path d="M45 161V133l22-12 18 12 20-21 32 20v29" fill="none" stroke="#a5ffa5" stroke-width="1.4" opacity=".8"/>
+ <path d="M48 92h35m-35 5h19" stroke="#f05b50" stroke-width="1.5"/>
+ <text x="42" y="105" fill="#ff7770" font-family="monospace" font-size="6">CAM 04 / LIVE</text>
+ <text x="95" y="179" text-anchor="middle" fill="#9cff9a" font-family="monospace" font-size="7">FEED A</text>
+ <rect x="199" y="78" width="132" height="106" rx="3" fill="#020604" stroke="#9aff9a" stroke-width="1.5"/>
+ <rect x="205" y="84" width="120" height="86" fill="url(#screen)" stroke="#427c55"/>
+ <rect x="205" y="84" width="120" height="86" fill="url(#phosphor)"/>
+ <path d="M213 145H317M213 151H317" stroke="#6eaf78" stroke-opacity=".3"/>
+ <path d="M215 161V133l22-12 18 12 20-21 32 20v29" fill="none" stroke="#a5ffa5" stroke-width="1.4" opacity=".8"/>
+ <path d="M218 92h35m-35 5h19" stroke="#f05b50" stroke-width="1.5"/>
+ <text x="212" y="105" fill="#ff7770" font-family="monospace" font-size="6">CAM 05 / LIVE</text>
+ <text x="265" y="179" text-anchor="middle" fill="#9cff9a" font-family="monospace" font-size="7">FEED B</text>
+</g>
+<!-- center control desk -->
+<ellipse cx="180" cy="258" rx="145" ry="60" fill="#9aff91" opacity=".06" filter="url(#blur)"/>
+<rect x="119" y="214" width="122" height="130" rx="3" fill="#020604" opacity=".65"/>
+<rect x="125" y="208" width="110" height="136" rx="3" fill="url(#steel)" stroke="#9aff91" stroke-width="1.5"/>
+<path d="M132 218H228M132 325H228" stroke="#aaff9c" stroke-opacity=".25"/>
+<rect x="141" y="230" width="78" height="52" fill="#020805" stroke="#5d9b6c"/>
+<text x="180" y="244" text-anchor="middle" fill="#f05b50" font-family="monospace" font-size="7">FILE 00</text>
+<path d="M151 255h58m-58 7h45m-45 7h52" stroke="#9aff9a" stroke-opacity=".55"/>
+<circle cx="180" cy="301" r="8" fill="#06120b" stroke="#9aff91"/><circle cx="180" cy="301" r="2" fill="#f05b50"/>
+<path d="M146 316h68" stroke="#f05b50" stroke-opacity=".6"/>
+<!-- cassette recorder -->
+<rect x="34" y="230" width="92" height="79" rx="4" fill="#07120c" stroke="#a0e89a" stroke-width="1.5"/>
+<rect x="42" y="239" width="76" height="40" rx="2" fill="#020604" stroke="#5c9565"/>
+<rect x="49" y="246" width="62" height="26" fill="#14291b" stroke="#447b50"/>
+<circle cx="64" cy="259" r="7" fill="#020604" stroke="#aaff9c"/><circle cx="96" cy="259" r="7" fill="#020604" stroke="#aaff9c"/>
+<path d="M71 259h18" stroke="#f05b50" stroke-width="2"/>
+<text x="80" y="291" text-anchor="middle" fill="#aaff9c" font-family="monospace" font-size="6">VOICE / 01</text>
+<circle cx="49" cy="300" r="3" fill="#f05b50"/><circle cx="62" cy="300" r="3" fill="#76d782"/>
+<!-- mirror -->
+<rect x="258" y="220" width="70" height="105" rx="3" fill="#020604" stroke="#f05b50" stroke-width="1.5"/>
+<rect x="264" y="226" width="58" height="93" fill="#10251b" stroke="#679b72"/>
+<path d="M270 310l45-75m-35 80l39-65" stroke="#aaff9c" stroke-opacity=".25" stroke-width="2"/>
+<ellipse cx="293" cy="269" rx="11" ry="19" fill="#020805" stroke="#8de89a" stroke-opacity=".45"/>
+<path d="M280 300q13-23 26 0" fill="none" stroke="#8de89a" stroke-opacity=".45"/>
+<text x="293" y="338" text-anchor="middle" fill="#f05b50" font-family="monospace" font-size="7">REFLECTION</text>
+<!-- lower fire exit -->
+<rect x="132" y="368" width="96" height="82" rx="2" fill="#020604" stroke="#9aff91" stroke-width="2"/>
+<rect x="139" y="375" width="82" height="68" fill="url(#steel)" stroke="#4b8057"/>
+<rect x="148" y="383" width="64" height="50" fill="#07150c" stroke="#6ca979"/>
+<path d="M157 392h46m-46 8h38m-38 8h42" stroke="#91d99a" stroke-opacity=".4"/>
+<circle cx="207" cy="413" r="3" fill="#f05b50"/>
+<text x="180" y="460" text-anchor="middle" fill="#9aff9a" font-family="monospace" font-size="7" letter-spacing="1">ARCHIVE EXIT</text>
+<!-- floor scratches / wall marks -->
+<path d="M35 199l10-8 7 5m251 4l-8-7-7 4M44 347l13-6m245 7l-11-5m-240 95l9-6 7 4" fill="none" stroke="#baffb3" stroke-opacity=".25"/>
+<path d="M28 67h304M28 72h304" stroke="#aaff9c" stroke-opacity=".12"/>
+<text x="180" y="51" text-anchor="middle" fill="#f05b50" font-family="monospace" font-size="8" letter-spacing="2">MEMORY ARCHIVE / 02</text>
+<rect width="360" height="480" fill="url(#scan)" opacity=".35"/>
+<rect x="14" y="14" width="332" height="452" fill="none" stroke="#a2ff95" stroke-opacity=".12"/>
+</svg>
