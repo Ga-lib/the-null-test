@@ -5,8 +5,8 @@ let run=new Investigation(),selected="clock1",mode="observe",scene=null,audioOn=
 const labels={clock1:"CLOCK A",clock2:"CLOCK B",clock3:"CLOCK C",chair:"CHAIR",desk:"DESK",door:"LOCKED DOOR",notebook:"FIELD NOTEBOOK"};
 const status=t=>$("#statusText").textContent=t;
 function beep(freq=440,duration=.06){if(!audioOn)return;try{ctx ||= new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;o.type="sine";g.gain.value=.025;o.connect(g);g.connect(ctx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);o.stop(ctx.currentTime+duration);}catch(e){}}
-function updateUI(){const s=run.state;$("#cycleLabel").textContent="CYCLE "+String(s.cycle).padStart(2,"0");$("#evidenceCount").textContent="EVIDENCE "+s.evidence.length+"/7";if(scene)scene.drawRoom();}
-function showInspector(id){selected=id;$("#objectName").textContent=labels[id]||"FIELD NOTES";$("#objectText").textContent=mode==="observe"?run.inspect(id):run.describe(id);$("#objectActions").innerHTML="";$("#objectActions").className="action-row";const actions=[];
+function updateUI(){const s=run.state;$("#cycleLabel").textContent=String(s.cycle).padStart(2,"0");$("#evidenceCount").textContent=String(s.evidence.length).padStart(2,"0")+" / 07";if(scene)scene.drawRoom();}
+function showInspector(id){selected=id;if(scene){scene.selectedId=id;scene.drawRoom();}$("#sceneHint").textContent=(labels[id]||"OBJECT")+" / SELECTED";$("#objectName").textContent=labels[id]||"FIELD NOTES";$("#objectText").textContent=mode==="observe"?run.inspect(id):run.describe(id);$("#objectActions").innerHTML="";$("#objectActions").className="action-row";const actions=[];
  if(mode==="interact"&&id==="desk"&&run.state.chairMoved&&!run.state.deskOpened)actions.push(["EXAMINE DRAWER",()=>{const result=run.openDesk();showInspector("desk");status(result.message);updateUI();}]);
  if(mode==="interact"&&id==="door"&&run.state.deskOpened&&run.state.evidence.length>=4&&!run.state.doorUnlocked)actions.push(["TEST THE LOCK",()=>{const result=run.unlockDoor();showInspector("door");status(result.message);updateUI();}]);
  if(mode==="interact"&&id==="notebook")actions.push(["OPEN JOURNAL",openJournal]);
@@ -31,11 +31,11 @@ function showEnding(){
   const b=document.createElement("button");b.className="primary-btn";b.textContent="CLOSE CASE";b.onclick=()=>{modal.classList.add("hidden");status("CASE 001 COMPLETE · Your interpretation is saved.");};$("#endingResult").append(b);
  }});
 }
-function action(name){document.querySelectorAll(".controls button").forEach(b=>b.classList.toggle("active",b.dataset.action===name));if(name==="journal"){openJournal();return;}if(name==="pause"){openPause();return;}if(name==="wait"){const before=run.state.notes.length;run.wait();const newEvidence=run.state.notes.length>before;status(newEvidence?"Something changed while you were not looking. Check the journal.":"You wait. Nothing changes in the room.");beep(newEvidence?310:260,newEvidence?.2:.15);updateUI();if(run.state.evidence.length>=6&&run.state.doorUnlocked&&!run.state.ending)setTimeout(showEnding,450);return;}mode=name;$("#objectActions").innerHTML="";status(name==="observe"?"Observation mode: select an object.":"Interaction mode: select an object.");}
+function action(name){document.querySelectorAll(".controls button").forEach(b=>b.classList.toggle("active",b.dataset.action===name));$("#sceneHint").textContent=name==="observe"?"TAP AN OBJECT TO INSPECT":name==="interact"?"TAP AN OBJECT TO INTERACT":name==="wait"?"TIME ADVANCED / LOOK AGAIN":"INVESTIGATION CONTROLS";if(name==="journal"){openJournal();return;}if(name==="pause"){openPause();return;}if(name==="wait"){const before=run.state.notes.length;run.wait();const newEvidence=run.state.notes.length>before;status(newEvidence?"Something changed while you were not looking. Check the journal.":"You wait. Nothing changes in the room.");beep(newEvidence?310:260,newEvidence?.2:.15);updateUI();if(run.state.evidence.length>=6&&run.state.doorUnlocked&&!run.state.ending)setTimeout(showEnding,450);return;}mode=name;$("#objectActions").innerHTML="";status(name==="observe"?"Observation mode: select an object.":"Interaction mode: select an object.");}
 class RoomScene extends Phaser.Scene {
  constructor(){super("RoomScene");}
  create(){
-  scene=this;this.drawRoom();
+  scene=this;this.selectedId=null;this.drawRoom();
   this.input.on("pointerdown",p=>{
    const activeHotspots=hotspots.map(h=>h.id==="chair"&&run.state.chairMoved?{...h,x:240,y:315,w:70,h:70}:h);
    const hit=activeHotspots.find(h=>p.x>=h.x&&p.x<=h.x+h.w&&p.y>=h.y&&p.y<=h.y+h.h);
@@ -103,7 +103,7 @@ class RoomScene extends Phaser.Scene {
   this.add.text(96,454,"FIELD LOG",{fontFamily:"monospace",fontSize:"8px",color:"#8d3b32"}).setOrigin(.5);
   this.add.text(180,35,"OBSERVATION ROOM 01",{fontFamily:"monospace",fontSize:"9px",color:"#8d3b32"}).setOrigin(.5);
   const roomCaption=run.state.ending==="A"?"REPORT FILED · NULL OBSERVATION":(run.state.ending==="B"?"REPORT FILED · ENVIRONMENT FEEDBACK":"TAP AN OBJECT TO EXAMINE");
-  this.add.text(180,466,roomCaption,{fontFamily:"monospace",fontSize:"8px",color:"#777264"}).setOrigin(.5);
+  this.add.text(180,466,roomCaption,{fontFamily:"monospace",fontSize:"8px",color:"#777264"}).setOrigin(.5);\n  if(this.selectedId){const h=hotspots.find(v=>v.id===this.selectedId);if(h){const cx=h.x+h.w/2,cy=h.y+h.h/2;g.lineStyle(1.5,red,.9);g.strokeCircle(cx,cy,Math.max(h.w,h.h)*.55);g.lineStyle(1,red,.45);g.strokeCircle(cx,cy,Math.max(h.w,h.h)*.68);}}
  }
 }
 function createGame(){
@@ -114,7 +114,7 @@ function createGame(){
 const hotspots=[{id:"clock1",x:78,y:85,w:54,h:54},{id:"clock2",x:153,y:85,w:54,h:54},{id:"clock3",x:228,y:85,w:54,h:54},{id:"desk",x:105,y:220,w:150,h:120},{id:"chair",x:135,y:355,w:90,h:65},{id:"door",x:275,y:195,w:52,h:120},{id:"notebook",x:45,y:415,w:100,h:38}];
 $("#startBtn").onclick=()=>{intro.classList.add("hidden");game.classList.remove("hidden");run=Investigation.load();createGame();updateUI();status(run.state.cycle?"Your previous notes have been recovered.":"The room is still. Begin with the clocks.");beep(330,.12);};
 document.querySelectorAll(".controls button").forEach(b=>b.onclick=()=>action(b.dataset.action));
-$("#closeInspector").onclick=()=>{$("#objectName").textContent="FIELD NOTES";$("#objectText").textContent="Select an object in the room to begin." ;$("#objectActions").innerHTML="";};
+$("#closeInspector").onclick=()=>{$("#objectName").textContent="FIELD NOTES";$("#objectText").textContent="Tap an object in the room to examine it.";$("#objectActions").innerHTML="";$("#sceneHint").textContent="SELECT AN OBJECT TO INSPECT";if(scene){scene.selectedId=null;scene.drawRoom();}};
 $("#modalClose").onclick=()=>modal.classList.add("hidden");
 $("#soundBtn").onclick=()=>{audioOn=!audioOn;$("#soundBtn").textContent="SOUND: "+(audioOn?"ON":"OFF");};
 try{const saved=JSON.parse(localStorage.getItem("null-test-save")||"null");if(saved&&(saved.cycle>0||(saved.evidence&&saved.evidence.length>0)))$("#startBtn").innerHTML="RESUME INVESTIGATION <span>↗</span>";}catch(error){}
