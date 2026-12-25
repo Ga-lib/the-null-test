@@ -3,13 +3,13 @@ const DEFAULT_STATE = {
   chairMoved: false, deskOpened: false, doorUnlocked: false, ending: null,
   clockStates: [2, 5, 8], lastAction: "", hypothesis: "", chapter: 1,
   archiveCycle: 0, archiveObserved: [], archiveObservedThisCycle: [], archiveEvidence: [], archiveNotes: [],
-  archiveTapePlayed: false, archiveFileDecoded: false, archiveDoorUnlocked: false, archiveEnding: null, archiveHypothesis: ""
+  archiveTapePlayed: false, archiveFileDecoded: false, archiveDoorUnlocked: false, archiveEnding: null, archiveHypothesis: "", interviewCycle: 0, interviewObserved: [], interviewObservedThisCycle: [], interviewEvidence: [], interviewNotes: [], interviewTapePlayed: false, interviewTranscriptDecoded: false, interviewDoorUnlocked: false, interviewEnding: null, interviewHypothesis: ""
 };
 export class Investigation {
   constructor(saved = null) {
     const source = saved && typeof saved === "object" ? saved : {};
     this.state = { ...DEFAULT_STATE, ...source, schemaVersion: 3 };
-    for (const key of ["observed", "observedThisCycle", "evidence", "notes", "archiveObserved", "archiveObservedThisCycle", "archiveEvidence", "archiveNotes"]) {
+    for (const key of ["observed", "observedThisCycle", "evidence", "notes", "archiveObserved", "archiveObservedThisCycle", "archiveEvidence", "archiveNotes", "interviewObserved", "interviewObservedThisCycle", "interviewEvidence", "interviewNotes"]) {
       this.state[key] = Array.isArray(source[key]) ? [...source[key]] : [...DEFAULT_STATE[key]];
     }
     this.state.clockStates = Array.isArray(source.clockStates) && source.clockStates.length === 3
@@ -159,6 +159,86 @@ export class Investigation {
     this.addArchiveEvidence("archive-exit", "The exit panel accepts a memory that does not belong to you. The lock releases.");
     this.save();
     return { ok: true, message: "The lock releases. The panel has accepted someone else's memory." };
+  }
+
+  observeInterview(id) {
+    const s = this.state;
+    if (!s.interviewObserved.includes(id)) s.interviewObserved.push(id);
+    if (!s.interviewObservedThisCycle.includes(id)) s.interviewObservedThisCycle.push(id);
+    if (id === "glass" && s.interviewTranscriptDecoded) {
+      this.addInterviewEvidence("glass-witness", "The one-way glass reflects the interview room from the other side. Someone is sitting in the chair, wearing your clothes.");
+    }
+    this.save();
+    return this.describeInterview(id);
+  }
+  describeInterview(id) {
+    const s = this.state;
+    if (id === "interviewChair") return s.interviewEvidence.includes("chair-shift") ? "SUBJECT CHAIR · The chair has moved closer to the glass. Its seat is still warm." : "SUBJECT CHAIR · A steel chair faces the one-way glass. A restraint strap hangs loose.";
+    if (id === "speaker") return s.interviewTapePlayed ? "WALL SPEAKER · The voice has stopped. The final syllable continues after the power indicator goes dark." : "WALL SPEAKER · A red indicator blinks. The speaker grille is warm.";
+    if (id === "terminal") return s.interviewTranscriptDecoded ? "INTERVIEW TERMINAL · Transcript decoded. The subject field contains your name, but the date is eleven years old." : "INTERVIEW TERMINAL · SESSION 00 is locked. A prompt reads: PLAY THE SUBJECT RECORDING.";
+    if (id === "glass") return s.interviewTranscriptDecoded ? "ONE-WAY GLASS · You can see the observation booth. Someone is standing behind the glass." : "ONE-WAY GLASS · The glass reflects the room, but the chair in the reflection is occupied.";
+    if (id === "interviewDoor") return s.interviewDoorUnlocked ? "EXIT · The door is open. The corridor beyond is lit from the wrong direction." : "EXIT · A sealed interview-room door. The access panel asks for a completed transcript.";
+    return "Nothing unusual.";
+  }
+  addInterviewEvidence(id, text) {
+    const s = this.state;
+    if (s.interviewEvidence.includes(id)) return false;
+    s.interviewEvidence.push(id);
+    s.interviewNotes.push({ cycle: s.interviewCycle, id, text });
+    this.save();
+    return true;
+  }
+  waitInterview() {
+    const s = this.state;
+    s.interviewCycle += 1;
+    if (!s.interviewObservedThisCycle.includes("interviewChair") && !s.interviewEvidence.includes("chair-shift")) {
+      this.addInterviewEvidence("chair-shift", "The chair has moved closer to the glass. There are no drag marks on the floor.");
+    }
+    if (s.interviewTapePlayed && !s.interviewObservedThisCycle.includes("speaker") && !s.interviewEvidence.includes("echo-response")) {
+      this.addInterviewEvidence("echo-response", "After the recording ends, the speaker repeats a sentence that was never on the tape: YOU ARE THE RECORDING.");
+    }
+    s.interviewObservedThisCycle = [];
+    s.lastAction = "waited in interview room";
+    this.save();
+  }
+  playInterviewTape() {
+    const s = this.state;
+    if (s.interviewTapePlayed) return { ok: false, message: "The subject recording has already played. The speaker is still warm." };
+    s.interviewTapePlayed = true;
+    this.addInterviewEvidence("subject-voice", "The recording is an interview with your voice. The interviewer asks questions you remember answering, but you have never been here.");
+    s.interviewObservedThisCycle = [];
+    this.save();
+    return { ok: true, message: "The subject recording begins. You recognize every answer, but not the questions." };
+  }
+  decodeInterviewTranscript() {
+    const s = this.state;
+    if (!s.interviewTapePlayed || !s.interviewObserved.includes("terminal") || s.interviewCycle < 1) return { ok: false, message: "SESSION 00 remains locked. Play the subject recording, inspect the terminal, and allow one interval to pass." };
+    if (s.interviewTranscriptDecoded) return { ok: false, message: "SESSION 00 is already decoded." };
+    s.interviewTranscriptDecoded = true;
+    this.addInterviewEvidence("session-zero", "SESSION 00 lists the interviewer as SUBJECT 01 and the interviewee as YOU. The session date predates your birth.");
+    this.save();
+    return { ok: true, message: "SESSION 00 decoded. The interviewer and subject fields have been reversed." };
+  }
+  unlockInterviewDoor() {
+    const s = this.state;
+    if (!s.interviewTranscriptDecoded || s.interviewEvidence.length < 4) return { ok: false, message: "The exit requires SESSION 00 and four interview records." };
+    if (s.interviewDoorUnlocked) return { ok: false, message: "The interview-room exit is already unlocked." };
+    s.interviewDoorUnlocked = true;
+    this.addInterviewEvidence("interview-exit", "The exit accepts the subject record. The corridor lights turn on one by one, approaching from behind you.");
+    this.save();
+    return { ok: true, message: "The door unlocks. The corridor lights are approaching from behind." };
+  }
+  chooseInterviewEnding(choice) {
+    const s = this.state;
+    if (!s.interviewDoorUnlocked || s.interviewEvidence.length < 4 || !["A", "B"].includes(choice) || s.interviewEnding) return false;
+    s.interviewEnding = choice;
+    this.addInterviewEvidence("interview-interpretation", choice === "A"
+      ? "Final interview interpretation: you are the original subject, and the facility has been reconstructing your memories."
+      : "Final interview interpretation: you are a generated record, created from an original subject who may still be outside.");
+    s.chapter = 3;
+    s.lastAction = "filed interview interpretation " + choice;
+    this.save();
+    return true;
   }
   chooseArchiveEnding(choice) {
     const s = this.state;
