@@ -1,5 +1,5 @@
 const DEFAULT_STATE = {
-  schemaVersion: 3, cycle: 0, observed: [], observedThisCycle: [], evidence: [], notes: [],
+  schemaVersion: 4, cycle: 0, observed: [], observedThisCycle: [], evidence: [], notes: [],
   chairMoved: false, deskOpened: false, doorUnlocked: false, ending: null,
   clockStates: [2, 5, 8], lastAction: "", hypothesis: "", chapter: 1,
   archiveCycle: 0, archiveObserved: [], archiveObservedThisCycle: [], archiveEvidence: [], archiveNotes: [],
@@ -8,7 +8,7 @@ const DEFAULT_STATE = {
 export class Investigation {
   constructor(saved = null) {
     const source = saved && typeof saved === "object" ? saved : {};
-    this.state = { ...DEFAULT_STATE, ...source, schemaVersion: 3 };
+    this.state = { ...DEFAULT_STATE, ...source, schemaVersion: 4 };
     for (const key of ["observed", "observedThisCycle", "evidence", "notes", "archiveObserved", "archiveObservedThisCycle", "archiveEvidence", "archiveNotes", "interviewObserved", "interviewObservedThisCycle", "interviewEvidence", "interviewNotes"]) {
       this.state[key] = Array.isArray(source[key]) ? [...source[key]] : [...DEFAULT_STATE[key]];
     }
@@ -104,8 +104,8 @@ export class Investigation {
   }
   describeArchive(id) {
     const s = this.state;
-    if (id === "monitorA") return "MONITOR A · CAMERA 04. The archive corridor is empty. Timestamp: 03:14:08.";
-    if (id === "monitorB") return "MONITOR B · CAMERA 04. The same corridor, from a different angle. Timestamp: 03:14:08.";
+    if (id === "monitorA") return s.ending === "A" ? "MONITOR A · CAMERA 04. The corridor is empty. A measurement grid tracks the area you failed to observe in the first room." : s.ending === "B" ? "MONITOR A · CAMERA 04. The corridor is empty. A second silhouette follows your movements one frame late." : "MONITOR A · CAMERA 04. The archive corridor is empty. Timestamp: 03:14:08.";
+    if (id === "monitorB") return s.ending === "A" ? "MONITOR B · CAMERA 04. An operator watches the empty corridor. The operator is wearing your clothes." : s.ending === "B" ? "MONITOR B · CAMERA 04. The same corridor, but the shadow moves before its owner." : "MONITOR B · CAMERA 04. The same corridor, from a different angle. Timestamp: 03:14:08.";
     if (id === "recorder") return s.archiveTapePlayed ? "TAPE RECORDER · The cassette has stopped. A voice on the tape used your exact words before you entered the room." : "TAPE RECORDER · A labelled cassette waits inside. Its handwritten label carries today's date.";
     if (id === "cabinet") return s.archiveFileDecoded ? "CABINET · FILE 00 is open. Its subject photograph has been removed." : "CABINET · A locked drawer marked FILE 00. The keypad has two worn keys: PLAY and RECALL.";
     if (id === "mirror") return "MIRROR · The glass is dark enough to reflect the room. Your reflection seems a fraction late.";
@@ -137,7 +137,7 @@ export class Investigation {
     const s = this.state;
     if (s.archiveTapePlayed) return { ok: false, message: "The cassette has already been played. Its reels are still warm." };
     s.archiveTapePlayed = true;
-    this.addArchiveEvidence("voiceprint", "The recording contains your voice describing the archive, recorded before you knew it existed.");
+    this.addArchiveEvidence("voiceprint", s.ending === "A" ? "The recording contains your voice describing the archive. An operator then says: THE FIRST ROOM WAS A CALIBRATION TEST." : "The recording contains your voice describing the archive. A second voice answers in your exact cadence: THE ROOM LEARNED YOU FIRST.");
     this.save();
     return { ok: true, message: "The tape plays. The voice is yours, but the recording predates your arrival." };
   }
@@ -147,7 +147,7 @@ export class Investigation {
     if (!s.archiveEvidence.includes("duplicate-feed")) this.addArchiveEvidence("duplicate-feed", "The two camera feeds carry the same timestamp and repeat the same movement. Their apparent difference is a recording artifact.");
     if (s.archiveFileDecoded) return { ok: false, message: "FILE 00 is already open." };
     s.archiveFileDecoded = true;
-    this.addArchiveEvidence("file-zero", "FILE 00 contains a transcript of this investigation. The final page is dated tomorrow and describes a choice you have not made.");
+    this.addArchiveEvidence("file-zero", s.ending === "A" ? "FILE 00 contains the first room observer measurements. Your missed observations are labelled as deliberate responses by an operator." : "FILE 00 contains a reconstruction of the first room. Your movements are listed as training examples for an adaptive environment.");
     this.save();
     return { ok: true, message: "FILE 00 opens. The final page describes a choice you have not made yet." };
   }
@@ -181,7 +181,7 @@ export class Investigation {
   describeInterview(id) {
     const s = this.state;
     if (id === "interviewChair") return s.interviewEvidence.includes("chair-shift") ? "SUBJECT CHAIR · The chair has moved closer to the glass. Its seat is still warm." : "SUBJECT CHAIR · A steel chair faces the one-way glass. A restraint strap hangs loose.";
-    if (id === "speaker") return s.interviewTapePlayed ? "WALL SPEAKER · The voice has stopped. The final syllable continues after the power indicator goes dark." : "WALL SPEAKER · A red indicator blinks. The speaker grille is warm.";
+    if (id === "speaker") return s.interviewTapePlayed ? "WALL SPEAKER · The voice has stopped. The final syllable continues after the power indicator goes dark." : s.archiveEnding === "A" ? "WALL SPEAKER · A red indicator blinks. A recorded operator asks whether the subject remembers being measured." : "WALL SPEAKER · A red indicator blinks. A voice in your cadence asks whether the subject remembers being copied.";
     if (id === "terminal") return s.interviewTranscriptDecoded ? "INTERVIEW TERMINAL · Transcript decoded. The subject field contains your name, but the date is eleven years old." : "INTERVIEW TERMINAL · SESSION 00 is locked. A prompt reads: PLAY THE SUBJECT RECORDING.";
     if (id === "glass") return s.interviewTranscriptDecoded ? "ONE-WAY GLASS · You can see the observation booth. Someone is standing behind the glass." : "ONE-WAY GLASS · The glass reflects the room, but the chair in the reflection is occupied.";
     if (id === "interviewDoor") return s.interviewDoorUnlocked ? "EXIT · The door is open. The corridor beyond is lit from the wrong direction." : "EXIT · A sealed interview-room door. The access panel asks for a completed transcript.";
@@ -212,7 +212,7 @@ export class Investigation {
     const s = this.state;
     if (s.interviewTapePlayed) return { ok: false, message: "The subject recording has already played. The speaker is still warm." };
     s.interviewTapePlayed = true;
-    this.addInterviewEvidence("subject-voice", "The recording is an interview with your voice. The interviewer asks questions you remember answering, but you have never been here.");
+    this.addInterviewEvidence("subject-voice", s.ending === "A" && s.archiveEnding === "A" ? "The interviewer reads the original observer measurements aloud. Your answers match the calibration notes word for word." : s.ending === "B" && s.archiveEnding === "B" ? "The interviewer describes how the room learned your gestures, then asks the recording to imitate a memory you never shared." : s.ending === "A" ? "The interviewer says the measurements were fabricated after the room began copying you. Your voice disagrees." : s.archiveEnding === "A" ? "The interviewer says the archive preserves real memories, but your voice insists the first room was never real." : "The recording is an interview with your voice. The interviewer asks questions you remember answering, but you have never been here.");
     s.interviewObservedThisCycle = [];
     this.save();
     return { ok: true, message: "The subject recording begins. You recognize every answer, but not the questions." };
@@ -222,7 +222,7 @@ export class Investigation {
     if (!s.interviewTapePlayed || !s.interviewObserved.includes("terminal") || s.interviewCycle < 1) return { ok: false, message: "SESSION 00 remains locked. Play the subject recording, inspect the terminal, and allow one interval to pass." };
     if (s.interviewTranscriptDecoded) return { ok: false, message: "SESSION 00 is already decoded." };
     s.interviewTranscriptDecoded = true;
-    this.addInterviewEvidence("session-zero", "SESSION 00 lists the interviewer as SUBJECT 01 and the interviewee as YOU. The session date predates your birth.");
+    this.addInterviewEvidence("session-zero", "SESSION 00 lists the interviewer as SUBJECT 01 and the interviewee as YOU. The session predates your birth. Earlier reports: CHAMBER " + (s.ending || "UNFILED") + " / ARCHIVE " + (s.archiveEnding || "UNFILED") + ".");
     this.save();
     return { ok: true, message: "SESSION 00 decoded. The interviewer and subject fields have been reversed." };
   }
@@ -239,9 +239,10 @@ export class Investigation {
     const s = this.state;
     if (!s.interviewDoorUnlocked || s.interviewEvidence.length < 4 || !["A", "B"].includes(choice) || s.interviewEnding) return false;
     s.interviewEnding = choice;
-    this.addInterviewEvidence("interview-interpretation", choice === "A"
-      ? "Final interview interpretation: you are the original subject, and the facility has been reconstructing your memories."
-      : "Final interview interpretation: you are a generated record, created from an original subject who may still be outside.");
+    const pair = (s.ending || "?") + (s.archiveEnding || "?") + choice;
+    const outcomes = { AAA: "THE PRESERVED ORIGINAL", AAB: "THE BORROWED WITNESS", ABA: "THE COUNTERFEIT MEMORY", ABB: "THE MEMORY THAT ESCAPED", BAA: "THE IMITATION SUBJECT", BAB: "THE REPLACED OBSERVER", BBA: "THE SELF-WRITTEN RECORD", BBB: "THE NULL ORIGINAL" };
+    s.finalOutcome = outcomes[pair] || "THE UNRESOLVED SUBJECT";
+    this.addInterviewEvidence("interview-interpretation", "Final interpretation " + pair + ": " + s.finalOutcome + ". Chamber " + (s.ending || "unfiled") + "; archive " + (s.archiveEnding || "unfiled") + "; subject " + choice + ".");
     s.chapter = 3;
     s.lastAction = "filed interview interpretation " + choice;
     this.save();
