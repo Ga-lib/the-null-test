@@ -111,8 +111,11 @@ export class Investigation {
     const s = this.state;
     if (!s.transmissionEnding || !s.trueEnding) return false;
     const signature = (s.ending || "?") + (s.archiveEnding || "?") + (s.interviewEnding || "?");
-    s.completedRuns.push({ run:s.replayCount+1, signature, finalOutcome:s.finalOutcome||"UNRESOLVED", trueEnding:s.trueEnding, trueEndingText:s.trueEndingText, choices:[s.ending,s.archiveEnding,s.interviewEnding,s.transmissionEnding], evidenceCount:s.evidence.length+s.archiveEvidence.length+s.interviewEvidence.length+s.transmissionEvidence.length });
-    const replayCount=s.replayCount+1, completedRuns=s.completedRuns.slice(-20), unlockedSecrets=[...s.unlockedSecrets], secretNotes=[...s.secretNotes];
+    const runNumber=s.replayCount+1;
+    const archived={run:runNumber,signature,finalOutcome:s.finalOutcome||"UNRESOLVED",trueEnding:s.trueEnding,trueEndingText:s.trueEndingText,choices:[s.ending,s.archiveEnding,s.interviewEnding,s.transmissionEnding],evidenceCount:s.evidence.length+s.archiveEvidence.length+s.interviewEvidence.length+s.transmissionEvidence.length,originEnding:s.originEnding||null};
+    const existing=s.completedRuns.findIndex(item=>item.run===runNumber);
+    if(existing>=0)s.completedRuns[existing]={...s.completedRuns[existing],...archived};else s.completedRuns.push(archived);
+    const replayCount=runNumber,completedRuns=s.completedRuns.slice(-20),unlockedSecrets=[...s.unlockedSecrets],secretNotes=[...s.secretNotes];
     this.state={...DEFAULT_STATE,replayCount,completedRuns,unlockedSecrets,secretNotes,schemaVersion:8}; this.save(); return true;
   }
   caseArchive() { return { replayCount:this.state.replayCount, completedRuns:this.state.completedRuns, unlockedSecrets:this.state.unlockedSecrets, secretNotes:this.state.secretNotes, outcomes:Object.values(FINAL_EPILOGUES).map(item=>({id:item.id,title:item.title})) }; }
@@ -123,6 +126,7 @@ export class Investigation {
   answerOriginStage(stage, choice) {
     const s=this.state, required=["ghost-session","zero-file","observer-signature"];
     if(!required.every(id=>s.unlockedSecrets.includes(id))) return {ok:false,message:"Three secret records are required to reconstruct the origin room."};
+    if(!s.originStarted||!s.originDoorUnlocked||s.originEvidence.length<4) return {ok:false,message:"Complete the Origin Room puzzle and open its exit before answering the final questions."};
     if(s.originEnding) return {ok:false,message:"The origin report is already sealed."};
     if(!Number.isInteger(stage)||stage<0||stage>2||!["A","B"].includes(choice)) return {ok:false,message:"Invalid origin response."};
     if(stage!==s.originAnswers.length) return {ok:false,message:"The origin questions must be answered in sequence."};
