@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e9e2cf">
+  <meta name="description" content="THE NULL TEST — a hand-drawn psychological mystery about observation, absence, and the things that change when you look away.">
+  <title>THE NULL TEST</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+</head>
+<body>
+  <main id="app">
+    <header class="topbar">
+      <div class="brand">THE NULL TEST <span>· CASE 001</span></div>
+      <button id="soundBtn" class="small-btn" aria-label="Toggle sound">SOUND: ON</button>
+    </header>
+    <section id="intro" class="paper-panel intro">
+      <p class="eyebrow">DEPARTMENT OF UNEXPLAINED EVENTS / ARCHIVE 09</p>
+      <h1>THE NULL<br>TEST</h1>
+      <p class="subtitle">A study of what remains when nobody is watching.</p>
+      <div class="rule"></div>
+      <p class="story">You wake in a room that has been sealed for eleven years. The report says it is empty. The clocks disagree.</p>
+      <button id="startBtn" class="primary-btn">BEGIN INVESTIGATION <span>↗</span></button>
+      <p class="micro">BEST EXPERIENCED WITH SOUND · PORTRAIT MODE</p>
+    </section>
+    <section id="game" class="hidden">
+      <div class="case-strip"><span>OBSERVATION ROOM 01</span><span id="cycleLabel">CYCLE 00</span></div>
+      <div id="stage-wrap"><div id="stage"></div></div>
+      <div class="status-row"><span id="statusText">The room is still.</span><span id="evidenceCount">EVIDENCE 0/5</span></div>
+      <div class="controls">
+        <button data-action="observe">◉ <span>OBSERVE</span></button>
+        <button data-action="interact">✎ <span>INTERACT</span></button>
+        <button data-action="wait">◷ <span>WAIT</span></button>
+        <button data-action="journal">▤ <span>JOURNAL</span></button>
+        <button data-action="pause">Ⅱ <span>PAUSE</span></button>
+      </div>
+      <div id="inspector" class="paper-panel inspector">
+        <div class="inspector-head"><span id="objectName">FIELD NOTES</span><button id="closeInspector" aria-label="Close">×</button></div>
+        <p id="objectText">Select an object in the room to begin.</p>
+        <div id="objectActions"></div>
+      </div>
+    </section>
+    <section id="modal" class="modal hidden" aria-live="polite"><div class="paper-panel modal-card"><button id="modalClose" class="modal-close">×</button><div id="modalContent"></div></div></section>
+    <footer>AN INDEPENDENT EXPERIMENT · ALL NOTES ARE YOURS</footer>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
