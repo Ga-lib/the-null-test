@@ -143,7 +143,8 @@ export class Investigation {
   }
   decodeArchiveFile() {
     const s = this.state;
-    if (!s.archiveTapePlayed || !s.archiveEvidence.includes("duplicate-feed")) return { ok: false, message: "FILE 00 remains sealed. Compare both camera feeds and play the cassette first." };
+    if (!s.archiveTapePlayed || !s.archiveObserved.includes("monitorA") || !s.archiveObserved.includes("monitorB")) return { ok: false, message: "FILE 00 remains sealed. Inspect both camera feeds and play the cassette first." };
+    if (!s.archiveEvidence.includes("duplicate-feed")) this.addArchiveEvidence("duplicate-feed", "The two camera feeds carry the same timestamp and repeat the same movement. Their apparent difference is a recording artifact.");
     if (s.archiveFileDecoded) return { ok: false, message: "FILE 00 is already open." };
     s.archiveFileDecoded = true;
     this.addArchiveEvidence("file-zero", "FILE 00 contains a transcript of this investigation. The final page is dated tomorrow and describes a choice you have not made.");
