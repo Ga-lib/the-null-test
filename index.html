@@ -3,47 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#e9e2cf">
+  <meta name="theme-color" content="#171713">
   <meta name="description" content="THE NULL TEST — a hand-drawn psychological mystery about observation, absence, and the things that change when you look away.">
   <title>THE NULL TEST</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 </head>
 <body>
   <main id="app">
     <header class="topbar">
-      <div class="brand">THE NULL TEST <span>· CASE 001</span></div>
-      <button id="soundBtn" class="small-btn" aria-label="Toggle sound">SOUND: ON</button>
+      <div class="brand"><span class="brand-mark">N.</span><span>NULL ARCHIVE</span><span class="brand-case">CASE 001</span></div>
+      <button id="soundBtn" class="small-btn" aria-label="Toggle sound">♫ SOUND ON</button>
     </header>
-    <section id="intro" class="paper-panel intro">
-      <p class="eyebrow">DEPARTMENT OF UNEXPLAINED EVENTS / ARCHIVE 09</p>
-      <h1>THE NULL<br>TEST</h1>
-      <p class="subtitle">A study of what remains when nobody is watching.</p>
-      <div class="rule"></div>
-      <p class="story">You wake in a room that has been sealed for eleven years. The report says it is empty. The clocks disagree.</p>
-      <details class="field-guide"><summary>FIELD GUIDE · HOW TO PLAY</summary><p><b>OBSERVE</b> records what you watch. <b>INTERACT</b> performs available actions. <b>WAIT</b> advances one test interval. Compare what changes when you look away. Your journal keeps the evidence; your hypothesis is not proof.</p></details>
-      <button id="startBtn" class="primary-btn">BEGIN INVESTIGATION <span>↗</span></button>
-      <p class="micro">BEST EXPERIENCED WITH SOUND · PORTRAIT MODE</p>
+    <section id="intro" class="intro">
+      <div class="intro-grain"></div>
+      <p class="eyebrow">DEPARTMENT OF UNEXPLAINED EVENTS <span>— ARCHIVE 09</span></p>
+      <div class="title-lockup"><p class="title-index">FILE NO. 001 / CLASSIFIED</p><h1>THE NULL<br><em>TEST</em></h1><div class="title-stamp">DO NOT<br>LOOK AWAY</div></div>
+      <p class="subtitle">A room changes when<br>you stop watching.</p>
+      <div class="intro-divider"><span></span><i>✳</i><span></span></div>
+      <p class="story">You wake inside an observation room sealed for eleven years. Three clocks are running. The report says the room is empty.</p>
+      <div class="intro-meta"><span>PSYCHOLOGICAL MYSTERY</span><span>01 SUBJECT / 01 ROOM</span></div>
+      <details class="field-guide"><summary>HOW TO PLAY <span>＋</span></summary><p>Tap objects to inspect them. Observe what is present, then look away and wait. Changes are recorded in your field log. Nothing in this room moves without a reason.</p></details>
+      <button id="startBtn" class="primary-btn"><span class="btn-icon">▶</span><span>ENTER THE ROOM</span><span class="btn-arrow">↗</span></button>
+      <p class="micro">HEADPHONES RECOMMENDED · PORTRAIT EXPERIENCE</p>
+      <div class="intro-bottom">PROPERTY OF ARCHIVE 09 <span>●</span> UNAUTHORIZED EXIT PROHIBITED</div>
     </section>
     <section id="game" class="hidden">
-      <div class="case-strip"><span>OBSERVATION ROOM 01</span><span id="cycleLabel">CYCLE 00</span></div>
-      <div id="stage-wrap"><div id="stage"></div></div>
-      <div class="status-row" role="status" aria-live="polite"><span id="statusText">The room is still.</span><span id="evidenceCount">EVIDENCE 0/7</span></div>
-      <div class="controls">
-        <button data-action="observe">◉ <span>OBSERVE</span></button>
-        <button data-action="interact">✎ <span>INTERACT</span></button>
-        <button data-action="wait">◷ <span>WAIT</span></button>
-        <button data-action="journal">▤ <span>JOURNAL</span></button>
-        <button data-action="pause">Ⅱ <span>PAUSE</span></button>
+      <div class="game-hud">
+        <div class="hud-location"><span class="live-dot"></span><div><b>OBSERVATION ROOM</b><small>SECTOR 01 / SEALED</small></div></div>
+        <div class="hud-readout"><small>TEST CYCLE</small><strong id="cycleLabel">00</strong></div>
+        <div class="hud-readout evidence-readout"><small>CLUES</small><strong id="evidenceCount">00 / 07</strong></div>
       </div>
-      <div id="inspector" class="paper-panel inspector">
-        <div class="inspector-head"><span id="objectName">FIELD NOTES</span><button id="closeInspector" aria-label="Close">×</button></div>
-        <p id="objectText">Select an object in the room to begin.</p>
+      <div class="scene-frame">
+        <div class="scene-topline"><span>CAM 01 — LIVE FEED</span><span>REC <i></i></span></div>
+        <div id="stage-wrap"><div id="stage"></div></div>
+        <div class="scene-bottomline"><span>SUBJECT: YOU</span><span>02:17 AM <b>///</b></span></div>
+        <div class="scene-vignette"></div>
+      </div>
+      <div class="status-row" role="status" aria-live="polite"><span class="status-led"></span><span id="statusText">The room is still.</span></div>
+      <div class="controls" aria-label="Investigation actions">
+        <button data-action="observe" class="active"><span class="control-icon">◎</span><span>LOOK</span></button>
+        <button data-action="interact"><span class="control-icon">⌁</span><span>TOUCH</span></button>
+        <button data-action="wait"><span class="control-icon">◷</span><span>WAIT</span></button>
+        <button data-action="journal"><span class="control-icon">▤</span><span>LOG</span></button>
+        <button data-action="pause"><span class="control-icon">Ⅱ</span><span>MENU</span></button>
+      </div>
+      <div id="inspector" class="inspector">
+        <div class="inspector-head"><span><i class="inspector-pin"></i><span id="objectName">FIELD NOTES</span></span><button id="closeInspector" aria-label="Close">×</button></div>
+        <p id="objectText">Tap an object in the room to examine it.</p>
         <div id="objectActions"></div>
       </div>
+      <div class="game-foot"><span>NULL ARCHIVE © 09</span><span>OBSERVATION IS NOT PROOF</span></div>
     </section>
-    <section id="modal" class="modal hidden" aria-live="polite"><div class="paper-panel modal-card"><button id="modalClose" class="modal-close">×</button><div id="modalContent"></div></div></section>
-    <footer>AN INDEPENDENT EXPERIMENT · ALL NOTES ARE YOURS</footer>
+    <section id="modal" class="modal hidden" aria-live="polite"><div class="paper-panel modal-card"><button id="modalClose" class="modal-close" aria-label="Close">×</button><div id="modalContent"></div></div></section>
   </main>
   <script type="module" src="./src/main.js"></script>
 </body>
