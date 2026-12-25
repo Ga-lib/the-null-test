@@ -63,7 +63,7 @@ test("saved investigations restore progress and tolerate older saves", () => {
   const restored = Investigation.load();
   assert.equal(restored.state.cycle, 1);
   assert.equal(restored.state.observed.includes("clock1"), true);
-  assert.equal(restored.state.schemaVersion, 2);
+  assert.equal(restored.state.schemaVersion, 3);
   const migrated = new Investigation({ cycle: 3, evidence: ["old-clue"] });
   assert.equal(migrated.state.observedThisCycle.length, 0);
   assert.equal(migrated.state.deskOpened, false);
@@ -75,4 +75,45 @@ test("separate investigations do not share mutable state", () => {
   const second = new Investigation();
   assert.equal(second.state.observed.includes("clock1"), false);
   assert.equal(second.state.observedThisCycle.length, 0);
+});
+
+test("Memory Archive requires matching feeds, a tape recording, and unattended time", () => {
+  const game = new Investigation();
+  game.observeArchive("monitorA");
+  game.observeArchive("monitorB");
+  game.waitArchive();
+  assert.equal(game.state.archiveEvidence.includes("duplicate-feed"), true);
+  const tape = game.playArchiveTape();
+  assert.equal(tape.ok, true);
+  game.waitArchive();
+  assert.equal(game.state.archiveEvidence.includes("tape-reversal"), true);
+  assert.equal(game.decodeArchiveFile().ok, true);
+  assert.equal(game.state.archiveEvidence.includes("file-zero"), true);
+  assert.equal(game.unlockArchiveDoor().ok, true);
+  assert.equal(game.state.archiveDoorUnlocked, true);
+});
+test("Memory Archive file remains sealed until both prerequisites are met", () => {
+  const game = new Investigation();
+  assert.equal(game.decodeArchiveFile().ok, false);
+  game.playArchiveTape();
+  assert.equal(game.decodeArchiveFile().ok, false);
+});
+test("Memory Archive ending is gated and persists", () => {
+  const game = new Investigation();
+  assert.equal(game.chooseArchiveEnding("A"), false);
+  game.state.archiveDoorUnlocked = true;
+  for (let i = 0; i < 4; i++) game.addArchiveEvidence("archive-test-" + i, "Archive clue " + i);
+  assert.equal(game.chooseArchiveEnding("B"), true);
+  assert.equal(game.state.archiveEnding, "B");
+  const restored = new Investigation(game.state);
+  assert.equal(restored.state.archiveEnding, "B");
+  assert.equal(restored.state.chapter, 1);
+});
+test("schema v2 saves migrate without losing Chapter 1 progress", () => {
+  const old = new Investigation({schemaVersion:2,cycle:4,evidence:["silent-minute"],ending:"A"});
+  assert.equal(old.state.schemaVersion,3);
+  assert.equal(old.state.cycle,4);
+  assert.equal(old.state.ending,"A");
+  assert.equal(old.state.archiveEvidence.length,0);
+  assert.equal(old.state.chapter,1);
 });
