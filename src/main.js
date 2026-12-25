@@ -7,10 +7,12 @@ const status=t=>$("#statusText").textContent=t;
 function beep(freq=440,duration=.06){if(!audioOn)return;try{ctx ||= new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;o.type="sine";g.gain.value=.025;o.connect(g);g.connect(ctx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);o.stop(ctx.currentTime+duration);}catch(e){}}
 function updateUI(){const s=run.state;$("#cycleLabel").textContent="CYCLE "+String(s.cycle).padStart(2,"0");$("#evidenceCount").textContent="EVIDENCE "+s.evidence.length+"/7";if(scene)scene.drawRoom();}
 function showInspector(id){selected=id;$("#objectName").textContent=labels[id]||"FIELD NOTES";$("#objectText").textContent=mode==="observe"?run.inspect(id):run.describe(id);$("#objectActions").innerHTML="";$("#objectActions").className="action-row";const actions=[];
- if(mode==="interact"&&id==="desk"&&run.state.chairMoved&&!run.state.deskOpened)actions.push(["EXAMINE DRAWER",()=>{const result=run.openDesk();status(result.message);showInspector("desk");updateUI();}]);
- if(mode==="interact"&&id==="door"&&run.state.deskOpened&&run.state.evidence.length>=4&&!run.state.doorUnlocked)actions.push(["TEST THE LOCK",()=>{const result=run.unlockDoor();status(result.message);showInspector("door");updateUI();}]);
+ if(mode==="interact"&&id==="desk"&&run.state.chairMoved&&!run.state.deskOpened)actions.push(["EXAMINE DRAWER",()=>{const result=run.openDesk();showInspector("desk");status(result.message);updateUI();}]);
+ if(mode==="interact"&&id==="door"&&run.state.deskOpened&&run.state.evidence.length>=4&&!run.state.doorUnlocked)actions.push(["TEST THE LOCK",()=>{const result=run.unlockDoor();showInspector("door");status(result.message);updateUI();}]);
  if(mode==="interact"&&id==="notebook")actions.push(["OPEN JOURNAL",openJournal]);
  for(const [label,fn] of actions){const b=document.createElement("button");b.className="choice-btn";b.textContent=label;b.onclick=fn;$("#objectActions").append(b);}
+ if(mode==="observe")status("Observation recorded: "+(labels[id]||id)+".");
+ else status(actions.length?"An action is available below.":"No direct action is available here. Try observing it or testing another object.");
  updateUI();beep(540);
 }
 function openJournal(){const s=run.state;modalContent.innerHTML='<p class="eyebrow">ARCHIVE 09 / PERSONAL RECORD</p><h2>Investigation journal</h2><p>Cycle '+s.cycle+' · '+s.evidence.length+' pieces of evidence recorded.</p><div id="entries"></div><h3 style="font:16px Special Elite">Your hypothesis</h3><textarea id="hypothesis" class="hypothesis" placeholder="What changes when you stop observing?"></textarea><button id="saveHypothesis" class="primary-btn">SAVE FIELD NOTE</button><p class="micro">A hypothesis is not evidence. Keep testing.</p>';
@@ -115,5 +117,5 @@ document.querySelectorAll(".controls button").forEach(b=>b.onclick=()=>action(b.
 $("#closeInspector").onclick=()=>{$("#objectName").textContent="FIELD NOTES";$("#objectText").textContent="Select an object in the room to begin." ;$("#objectActions").innerHTML="";};
 $("#modalClose").onclick=()=>modal.classList.add("hidden");
 $("#soundBtn").onclick=()=>{audioOn=!audioOn;$("#soundBtn").textContent="SOUND: "+(audioOn?"ON":"OFF");};
-try{const saved=JSON.parse(localStorage.getItem("null-test-save")||"null");if(saved&&saved.cycle>0)$("#startBtn").innerHTML="RESUME INVESTIGATION <span>↗</span>";}catch(error){}
+try{const saved=JSON.parse(localStorage.getItem("null-test-save")||"null");if(saved&&(saved.cycle>0||(saved.evidence&&saved.evidence.length>0)))$("#startBtn").innerHTML="RESUME INVESTIGATION <span>↗</span>";}catch(error){}
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
