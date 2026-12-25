@@ -1,0 +1,9 @@
+{
+  "name": "the-null-test",
+  "version": "0.1.0",
+  "private": false,
+  "description": "A hand-drawn psychological mystery game",
+  "scripts": {
+    "test": "node --test"
+  }
+}
