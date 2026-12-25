@@ -63,7 +63,7 @@ test("saved investigations restore progress and tolerate older saves", () => {
   const restored = Investigation.load();
   assert.equal(restored.state.cycle, 1);
   assert.equal(restored.state.observed.includes("clock1"), true);
-  assert.equal(restored.state.schemaVersion, 4);
+  assert.equal(restored.state.schemaVersion, 5);
   const migrated = new Investigation({ cycle: 3, evidence: ["old-clue"] });
   assert.equal(migrated.state.observedThisCycle.length, 0);
   assert.equal(migrated.state.deskOpened, false);
@@ -111,7 +111,7 @@ test("Memory Archive ending is gated and persists", () => {
 });
 test("schema v2 saves migrate without losing Chapter 1 progress", () => {
   const old = new Investigation({schemaVersion:2,cycle:4,evidence:["silent-minute"],ending:"A"});
-  assert.equal(old.state.schemaVersion,4);
+  assert.equal(old.state.schemaVersion,5);
   assert.equal(old.state.cycle,4);
   assert.equal(old.state.ending,"A");
   assert.equal(old.state.archiveEvidence.length,0);
@@ -282,5 +282,5 @@ test("hidden fourth chapter records a final carrier verdict and restores it", ()
   const restored = new Investigation(game.state);
   assert.equal(restored.state.transmissionEnding, "A");
   assert.equal(restored.state.chapter, 4);
-  assert.ok(restored.state.trueEndingText.includes("future listener"));
+  assert.ok(restored.state.trueEndingText.includes("eventually find the receiver"));
 });
