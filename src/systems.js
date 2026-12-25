@@ -1,5 +1,5 @@
 const DEFAULT_STATE = {
-  schemaVersion: 6, replayCount: 0, completedRuns: [], unlockedSecrets: [], secretNotes: [], cycle: 0, observed: [], observedThisCycle: [], evidence: [], notes: [],
+  schemaVersion: 7, replayCount: 0, originAnswers: [], originEnding: null, completedRuns: [], unlockedSecrets: [], secretNotes: [], cycle: 0, observed: [], observedThisCycle: [], evidence: [], notes: [],
   chairMoved: false, deskOpened: false, doorUnlocked: false, ending: null,
   clockStates: [2, 5, 8], lastAction: "", hypothesis: "", chapter: 1,
   archiveCycle: 0, archiveObserved: [], archiveObservedThisCycle: [], archiveEvidence: [], archiveNotes: [],
@@ -67,11 +67,12 @@ export const FINAL_EPILOGUES = {
 export class Investigation {
   constructor(saved = null) {
     const source = saved && typeof saved === "object" ? saved : {};
-    this.state = { ...DEFAULT_STATE, ...source, schemaVersion: 6 };
+    this.state = { ...DEFAULT_STATE, ...source, schemaVersion: 7 };
     this.state.replayCount = Number.isInteger(source.replayCount) && source.replayCount >= 0 ? source.replayCount : 0;
     this.state.completedRuns = Array.isArray(source.completedRuns) ? source.completedRuns.slice(-20) : [];
     this.state.unlockedSecrets = Array.isArray(source.unlockedSecrets) ? [...new Set(source.unlockedSecrets)] : [];
     this.state.secretNotes = Array.isArray(source.secretNotes) ? [...source.secretNotes] : [];
+    this.state.originAnswers = Array.isArray(source.originAnswers) ? source.originAnswers.slice(0,3) : [];
     for (const key of ["observed", "observedThisCycle", "evidence", "notes", "archiveObserved", "archiveObservedThisCycle", "archiveEvidence", "archiveNotes", "interviewObserved", "interviewObservedThisCycle", "interviewEvidence", "interviewNotes", "transmissionObserved", "transmissionObservedThisCycle", "transmissionEvidence", "transmissionNotes"]) {
       this.state[key] = Array.isArray(source[key]) ? [...source[key]] : [...DEFAULT_STATE[key]];
     }
@@ -89,7 +90,7 @@ export class Investigation {
     if (!payload || payload.format !== "the-null-test-case" || payload.backupVersion !== 1 || !payload.state || typeof payload.state !== "object" || Array.isArray(payload.state)) {
       throw new Error("This file is not a supported THE NULL TEST case backup.");
     }
-    if (payload.state.schemaVersion != null && (!Number.isInteger(payload.state.schemaVersion) || payload.state.schemaVersion < 1 || payload.state.schemaVersion > 6)) {
+    if (payload.state.schemaVersion != null && (!Number.isInteger(payload.state.schemaVersion) || payload.state.schemaVersion < 1 || payload.state.schemaVersion > 7)) {
       throw new Error("The case file version is not supported.");
     }
     const restored = new Investigation(payload.state);
@@ -115,6 +116,28 @@ export class Investigation {
     this.state={...DEFAULT_STATE,replayCount,completedRuns,unlockedSecrets,secretNotes,schemaVersion:6}; this.save(); return true;
   }
   caseArchive() { return { replayCount:this.state.replayCount, completedRuns:this.state.completedRuns, unlockedSecrets:this.state.unlockedSecrets, secretNotes:this.state.secretNotes, outcomes:Object.values(FINAL_EPILOGUES).map(item=>({id:item.id,title:item.title})) }; }
+  originRoomStatus() {
+    const s=this.state, required=["ghost-session","zero-file","observer-signature"];
+    return { unlocked:required.every(id=>s.unlockedSecrets.includes(id)), answers:s.originAnswers, ending:s.originEnding, remaining:required.filter(id=>!s.unlockedSecrets.includes(id)) };
+  }
+  answerOriginStage(stage, choice) {
+    const s=this.state, required=["ghost-session","zero-file","observer-signature"];
+    if(!required.every(id=>s.unlockedSecrets.includes(id))) return {ok:false,message:"Three secret records are required to reconstruct the origin room."};
+    if(s.originEnding) return {ok:false,message:"The origin report is already sealed."};
+    if(!Number.isInteger(stage)||stage<0||stage>2||!["A","B"].includes(choice)) return {ok:false,message:"Invalid origin response."};
+    if(stage!==s.originAnswers.length) return {ok:false,message:"The origin questions must be answered in sequence."};
+    s.originAnswers.push(choice);
+    if(s.originAnswers.length===3){
+      const key=s.originAnswers.join("");
+      const verdicts={AAA:"THE NETWORK WAS BUILT",AAB:"THE NETWORK WAS COPIED",ABA:"THE WITNESS BUILT IT",ABB:"THE WITNESS WAS COPIED",BAA:"THE ROOM BUILT THE NETWORK",BAB:"THE ROOM WAS COPIED",BBA:"THE RECORD BUILT THE ROOM",BBB:"THE ORIGIN IS THE PLAYER"};
+      s.originEnding=verdicts[key]||"THE ORIGIN IS UNRESOLVED";
+      s.completedRuns.push({run:s.replayCount+1,signature:(s.ending||"?")+(s.archiveEnding||"?")+(s.interviewEnding||"?"),finalOutcome:s.finalOutcome||"UNRESOLVED",trueEnding:s.trueEnding||"UNFILED",originEnding:s.originEnding,choices:[...s.originAnswers]});
+      s.completedRuns=s.completedRuns.slice(-20);
+    }
+    s.lastAction="answered origin question "+(stage+1);this.save();
+    return {ok:true,complete:!!s.originEnding,message:s.originEnding||"The answer is recorded. The room has one more question."};
+  }
+
   addEvidence(id, text) {
     if (this.has(id)) return false;
     this.state.evidence.push(id);

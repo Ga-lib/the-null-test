@@ -302,3 +302,25 @@ test("case backup round-trips a completed investigation and rejects invalid file
   assert.throws(()=>Investigation.importBackup("{broken json"),/valid JSON/);
   assert.throws(()=>Investigation.importBackup({format:"other",backupVersion:1,state:{}}),/supported/);
 });
+
+test("hidden origin chapter requires all three secrets and stores a unique three-answer verdict",()=>{
+ const g=new Investigation();
+ assert.equal(g.originRoomStatus().unlocked,false);
+ assert.equal(g.answerOriginStage(0,"A").ok,false);
+ g.state.unlockedSecrets=["ghost-session","zero-file","observer-signature"];
+ assert.equal(g.answerOriginStage(1,"A").ok,false);
+ assert.equal(g.answerOriginStage(0,"A").ok,true);
+ assert.equal(g.answerOriginStage(2,"B").ok,false);
+ assert.equal(g.answerOriginStage(1,"B").ok,true);
+ const final=g.answerOriginStage(2,"A");
+ assert.equal(final.complete,true);
+ assert.equal(g.state.originEnding,"THE WITNESS BUILT IT");
+ assert.equal(new Investigation(g.state).state.originAnswers.join(""),"ABA");
+ assert.equal(g.answerOriginStage(2,"B").ok,false);
+});
+test("schema v7 preserves v6 archives and initializes origin chapter",()=>{
+ const g=new Investigation({schemaVersion:6,replayCount:2,unlockedSecrets:["ghost-session"]});
+ assert.equal(g.state.schemaVersion,7);
+ assert.deepEqual(g.state.originAnswers,[]);
+ assert.equal(g.state.replayCount,2);
+});

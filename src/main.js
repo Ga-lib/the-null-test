@@ -39,13 +39,33 @@ function showInspector(id){selected=id;if(scene){scene.selectedId=id;scene.drawR
 function openJournal(){const s=run.state,notes=activeChapter===1?s.notes:activeChapter===2?s.archiveNotes:activeChapter===3?s.interviewNotes:s.transmissionNotes,cycle=activeChapter===1?s.cycle:activeChapter===2?s.archiveCycle:s.interviewCycle,evidence=activeChapter===1?s.evidence:activeChapter===2?s.archiveEvidence:s.interviewEvidence,hypothesis=activeChapter===1?s.hypothesis:activeChapter===2?s.archiveHypothesis:activeChapter===3?s.interviewHypothesis:s.transmissionHypothesis;modalContent.innerHTML='<p class="eyebrow">NULL RESEARCH NETWORK / FIELD RECORD</p><h2>Investigation journal</h2><p>Cycle '+cycle+' · '+evidence.length+' pieces of evidence recorded.</p><div id="entries"></div><h3 style="font:16px Special Elite">Your hypothesis</h3><textarea id="hypothesis" class="hypothesis" placeholder="Write a working theory for this investigation."></textarea><button id="saveHypothesis" class="primary-btn">SAVE FIELD NOTE</button><p class="micro">A hypothesis is not evidence. Keep testing.</p>';
  const entries=$("#entries");if(!notes.length)entries.innerHTML='<p>No evidence recorded yet. Observe, wait, and compare.</p>';else notes.forEach((n,i)=>{const d=document.createElement("div");d.className="note-entry";d.innerHTML='<b>ENTRY '+String(i+1).padStart(2,"0")+' · CYCLE '+n.cycle+'</b><p>'+n.text+'</p>';entries.append(d);});
   $("#hypothesis").value=hypothesis||"";$("#saveHypothesis").onclick=()=>{if(activeChapter===1)s.hypothesis=$("#hypothesis").value;else if(activeChapter===2)s.archiveHypothesis=$("#hypothesis").value;else if(activeChapter===3)s.interviewHypothesis=$("#hypothesis").value;else s.transmissionHypothesis=$("#hypothesis").value;run.save();$("#saveHypothesis").textContent="NOTE SAVED";beep(620);};modal.classList.remove("hidden");}
+function openOriginRoom(){
+ const status=run.originRoomStatus();
+ if(!status.unlocked){statusMessage("ORIGIN ROOM SEALED · THREE SECRET RECORDS REQUIRED.");return;}
+ const questions=[
+  ["WHO SENT THE FIRST SIGNAL?","A · THE NETWORK SENT IT","B · THE SUBJECT SENT IT","The ghost session is dated before the first investigation. Its author field is blank."],
+  ["WHERE DID THE MEMORY COME FROM?","A · THE ARCHIVE","B · THE ROOM","ZERO FILE contains a memory that neither archive nor chamber claims to have created."],
+  ["WHO IS HOLDING THE RECEIVER?","A · THE OBSERVER","B · THE RECORD","The observer signature matches the device outside the recording." ]
+ ];
+ const stage=status.answers.length;
+ if(status.ending){modalContent.innerHTML='<p class="eyebrow">NULL RESEARCH NETWORK / ORIGIN RECORD</p><h2>'+status.ending+'</h2><p>The three hidden records have been assembled. The file has no author, only a final line:</p><p class="micro">THE TEST WAS NOT BUILT TO FIND THE SUBJECT. IT WAS BUILT TO FIND ITS BEGINNING.</p><button class="choice-btn" id="originBack">RETURN TO CASE ARCHIVE</button>';modal.classList.remove("hidden");$("#originBack").onclick=openCaseArchive;return;}
+ const q=questions[stage];
+ modalContent.innerHTML='<p class="eyebrow">HIDDEN CHAPTER 05 / ORIGIN ROOM</p><h2>Who made the first record?</h2><p>'+q[3]+'</p><p class="micro">QUESTION '+(stage+1)+' / 3 · THE ANSWER WILL BECOME PART OF THE PERMANENT CASE FILE.</p><button class="choice-btn" id="originA">'+q[1]+'</button><button class="choice-btn" id="originB">'+q[2]+'</button><p id="originStatus"></p>';
+ modal.classList.remove("hidden");
+ ["A","B"].forEach(choice=>$("#origin"+choice).onclick=()=>{
+  const result=run.answerOriginStage(stage,choice);$("#originA").disabled=true;$("#originB").disabled=true;
+  $("#originStatus").textContent=result.message;
+  const next=document.createElement("button");next.className="primary-btn";next.textContent=result.complete?"READ ORIGIN VERDICT":"CONTINUE";next.onclick=openOriginRoom;$("#originStatus").append(next);
+ });
+}
+function statusMessage(message){status(message);}
 function openCaseArchive(){
  const data=run.caseArchive();
- modalContent.innerHTML='<p class="eyebrow">NULL RESEARCH NETWORK / PERMANENT RECORD</p><h2>CASE ARCHIVE</h2><p>Archived runs: '+data.completedRuns.length+' · Replay index: '+data.replayCount+'</p><h3>PREVIOUS RUNS</h3><div id="archiveRuns"></div><h3>SECRET EVIDENCE · '+data.unlockedSecrets.length+'/3</h3><div id="archiveSecrets"></div><h3>KNOWN SUBJECT OUTCOMES · 8</h3><div id="archiveOutcomes"></div><button class="choice-btn" id="archiveBack">RETURN</button>';
+ modalContent.innerHTML='<p class="eyebrow">NULL RESEARCH NETWORK / PERMANENT RECORD</p><h2>CASE ARCHIVE</h2><p>Archived runs: '+data.completedRuns.length+' · Replay index: '+data.replayCount+'</p><button class="choice-btn" id="originRoom" '+(data.unlockedSecrets.length===3?'':'disabled')+'>ENTER HIDDEN CHAPTER 05 · ORIGIN ROOM</button><h3>PREVIOUS RUNS</h3><div id="archiveRuns"></div><h3>SECRET EVIDENCE · '+data.unlockedSecrets.length+'/3</h3><div id="archiveSecrets"></div><h3>KNOWN SUBJECT OUTCOMES · 8</h3><div id="archiveOutcomes"></div><button class="choice-btn" id="archiveBack">RETURN</button>';
  const runs=$("#archiveRuns");if(!data.completedRuns.length)runs.textContent="NO COMPLETED RUNS ARCHIVED.";else data.completedRuns.slice().reverse().forEach(item=>{const p=document.createElement("p");p.textContent="RUN "+item.run+" · "+item.signature+" · "+item.finalOutcome+" · "+item.trueEnding;runs.append(p);});
  const secrets=$("#archiveSecrets");if(!data.secretNotes.length)secrets.textContent="UNRECOVERED. THE ARCHIVE IS NOT COMPLETE.";else data.secretNotes.forEach(item=>{const p=document.createElement("p");p.textContent=item.id.toUpperCase()+" — "+item.text;secrets.append(p);});
  const outcomes=$("#archiveOutcomes");data.outcomes.forEach(item=>{const p=document.createElement("p");p.textContent=item.title;outcomes.append(p);});
- modal.classList.remove("hidden");$("#archiveBack").onclick=()=>modal.classList.add("hidden");
+ modal.classList.remove("hidden");$("#originRoom").onclick=openOriginRoom;$("#archiveBack").onclick=()=>modal.classList.add("hidden");
 }
 function replayInvestigation(){if(!run.startReplay()){status("The full carrier report must be filed before a replay can begin.");return;}activeChapter=1;selected="clock1";mode="observe";modal.classList.add("hidden");updateUI();showInspector("clock1");status("REPLAY "+run.state.replayCount+" INITIALIZED · Previous case archived. Persistent secrets retained.");}
 function exportCaseBackup(){

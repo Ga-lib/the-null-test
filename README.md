@@ -61,3 +61,7 @@ The Case Archive stores completed run signatures, named outcomes, and final carr
 ## Case backup and restore
 
 Open the in-game menu and choose **EXPORT CASE BACKUP** to download a JSON copy of your current investigation, completed-run archive, and discovered secrets. Keep this file somewhere separate from the browser. On another device or after clearing browser data, choose **IMPORT CASE BACKUP** and select the saved JSON file. Import replaces the case currently stored on that device, so export the current case first if you may need it. Backups are local files; no account or server upload is involved.
+
+## Hidden Chapter 05 — Origin Room
+
+Collect all three permanent secret records (GHOST SESSION, ZERO FILE, and OBSERVER SIGNATURE), then open **CASE ARCHIVE** and enter **ORIGIN ROOM**. The three-stage interrogation records your interpretation of the network's origin and seals a permanent verdict in the case archive. Your answers are saved between sessions.
