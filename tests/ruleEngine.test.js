@@ -127,3 +127,20 @@ test("FILE 00 opens after both feeds are inspected and the tape is played", () =
   assert.equal(game.state.archiveEvidence.includes("duplicate-feed"), true);
   assert.equal(game.state.archiveEvidence.includes("file-zero"), true);
 });
+
+test("Chapter 2 hypothesis is isolated from Chapter 1 hypothesis", () => {
+  const game = new Investigation();
+  game.state.hypothesis = "The room measures attention.";
+  game.state.archiveHypothesis = "The archive manufactures memory.";
+  const restored = new Investigation(game.state);
+  assert.equal(restored.state.hypothesis, "The room measures attention.");
+  assert.equal(restored.state.archiveHypothesis, "The archive manufactures memory.");
+});
+test("an archive ending cannot be submitted twice or overwritten", () => {
+  const game = new Investigation();
+  game.state.archiveDoorUnlocked = true;
+  for (let i = 0; i < 4; i++) game.addArchiveEvidence("archive-final-" + i, "Archive clue " + i);
+  assert.equal(game.chooseArchiveEnding("A"), true);
+  assert.equal(game.chooseArchiveEnding("B"), false);
+  assert.equal(game.state.archiveEnding, "A");
+});
