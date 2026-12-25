@@ -90,7 +90,7 @@ export class Investigation {
     return "Nothing unusual.";
   }
   chooseEnding(choice) {
-    if (!this.state.doorUnlocked || !["A", "B"].includes(choice)) return false;
+    if (!this.state.doorUnlocked || this.state.evidence.length < 6 || !["A", "B"].includes(choice)) return false;
     this.state.ending = choice;
     this.addEvidence("final-interpretation", choice === "A"
       ? "Final interpretation: the facility designed a test to measure an observer's ability to detect absence."
