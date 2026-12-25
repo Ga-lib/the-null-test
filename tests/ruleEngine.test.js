@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {Investigation} from "../src/systems.js";
 
-globalThis.localStorage={setItem(){},getItem(){return null;}};
+const storage=new Map();
+globalThis.localStorage={setItem(key,value){storage.set(key,value);},getItem(key){return storage.get(key)??null;},removeItem(key){storage.delete(key);}};
 
 test("an unattended middle clock produces evidence",()=>{
  const game=new Investigation();
@@ -31,4 +32,17 @@ test("desk evidence requires the chair to have moved and the desk to be examined
  game.wait();game.wait();
  game.observe("desk");game.wait();game.wait();
  assert.equal(game.has("desk-record"),true);
+});
+
+
+test("saved investigations restore progress after reload",()=>{
+ storage.clear();
+ const game=new Investigation();
+ game.wait();
+ game.observe("clock1");
+ game.save();
+ const restored=Investigation.load();
+ assert.equal(restored.state.cycle,1);
+ assert.equal(restored.state.observed.includes("clock1"),true);
+ assert.equal(restored.state.observedThisCycle.includes("clock1"),true);
 });
