@@ -66,7 +66,7 @@ class RoomScene extends Phaser.Scene {
 }
 function createGame(){
  if(!window.Phaser){status("The drawing engine could not load. Check your connection and reload.");return;}
- const config={type:Phaser.CANVAS,parent:"stage",width:360,height:480,backgroundColor:"#e2dac7",scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},render:{antialias:true},scene:[RoomScene]};
+ const config={type:Phaser.CANVAS,parent:"stage",width:360,height:480,backgroundColor:"#020704",scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},render:{antialias:true},scene:[RoomScene]};
  new Phaser.Game(config);
 }
 const hotspots=[{id:"clock1",x:78,y:85,w:54,h:54},{id:"clock2",x:153,y:85,w:54,h:54},{id:"clock3",x:228,y:85,w:54,h:54},{id:"desk",x:105,y:220,w:150,h:120},{id:"chair",x:135,y:355,w:90,h:65},{id:"door",x:275,y:195,w:52,h:120},{id:"notebook",x:45,y:415,w:100,h:38}];
