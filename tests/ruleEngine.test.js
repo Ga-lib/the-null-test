@@ -51,3 +51,11 @@ test("saved investigations restore progress after reload",()=>{
  assert.equal(restored.state.observed.includes("clock1"),true);
  assert.equal(restored.state.observedThisCycle.includes("clock1"),true);
 });
+
+test("describing an object does not count as observing it",()=>{
+ const game=new Investigation();
+ game.describe("clock2");
+ assert.equal(game.state.observed.includes("clock2"),false);
+ game.inspect("clock2");
+ assert.equal(game.state.observed.includes("clock2"),true);
+});
