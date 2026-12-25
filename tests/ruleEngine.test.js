@@ -290,3 +290,15 @@ test("completed run archives before replay and permanent secrets survive",()=>{c
 test("replay-only secret unlocks once and persists",()=>{const g=new Investigation();g.state.replayCount=1;g.observe("notebook");g.observe("notebook");assert.deepEqual(g.state.unlockedSecrets,["ghost-session"]);assert.equal(g.state.secretNotes.length,1);assert.deepEqual(new Investigation(g.state).state.unlockedSecrets,["ghost-session"]);});
 test("zero-file secret follows A-B path",()=>{const g=new Investigation();g.state.ending="A";g.state.archiveEnding="B";g.playInterviewTape();g.observeInterview("terminal");g.waitInterview();g.decodeInterviewTranscript();assert.ok(g.state.unlockedSecrets.includes("zero-file"));});
 test("observer signature secret follows final receiver inspection",()=>{const g=new Investigation();g.state.transmissionEnding="A";g.state.trueEnding="THE FIRST MESSAGE";g.observeTransmission("receiver");assert.ok(g.state.unlockedSecrets.includes("observer-signature"));});
+
+test("case backup round-trips a completed investigation and rejects invalid files",()=>{
+  const game=new Investigation();
+  Object.assign(game.state,{chapter:4,ending:"A",archiveEnding:"B",interviewEnding:"A",finalOutcome:"THE COUNTERFEIT MEMORY",transmissionEnding:"B",trueEnding:"THE LAST RECEIVER",trueEndingText:"The final receiver.",replayCount:2,completedRuns:[{run:1,signature:"AAA",trueEnding:"THE FIRST MESSAGE"}],unlockedSecrets:["ghost-session"],secretNotes:[{id:"ghost-session",text:"A page dated tomorrow.",replay:1}]});
+  const restored=Investigation.importBackup(game.exportBackup());
+  assert.equal(restored.state.chapter,4);
+  assert.equal(restored.state.finalOutcome,"THE COUNTERFEIT MEMORY");
+  assert.equal(restored.state.completedRuns.length,1);
+  assert.deepEqual(restored.state.unlockedSecrets,["ghost-session"]);
+  assert.throws(()=>Investigation.importBackup("{broken json"),/valid JSON/);
+  assert.throws(()=>Investigation.importBackup({format:"other",backupVersion:1,state:{}}),/supported/);
+});

@@ -57,3 +57,7 @@ The fourth chapter unlocks after viewing the post-session epilogue. The receiver
 ## Post-game system — Case Archive
 
 The Case Archive stores completed run signatures, named outcomes, and final carrier verdicts. Starting a new investigation archives the completed run before resetting chapter progress; permanent discoveries survive replay. Three hidden records can be found across replays and specific choice paths: GHOST SESSION, ZERO FILE, and OBSERVER SIGNATURE. The archive is available from the pause menu and final carrier report. Existing version-5 saves migrate forward without losing current investigation progress.
+
+## Case backup and restore
+
+Open the in-game menu and choose **EXPORT CASE BACKUP** to download a JSON copy of your current investigation, completed-run archive, and discovered secrets. Keep this file somewhere separate from the browser. On another device or after clearing browser data, choose **IMPORT CASE BACKUP** and select the saved JSON file. Import replaces the case currently stored on that device, so export the current case first if you may need it. Backups are local files; no account or server upload is involved.

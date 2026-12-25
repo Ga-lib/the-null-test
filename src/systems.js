@@ -80,6 +80,22 @@ export class Investigation {
       : [...DEFAULT_STATE.clockStates];
   }
   save() { try { localStorage.setItem("null-test-save", JSON.stringify(this.state)); } catch (error) {} }
+  exportBackup() {
+    return JSON.stringify({ format: "the-null-test-case", backupVersion: 1, exportedAt: new Date().toISOString(), state: this.state }, null, 2);
+  }
+  static importBackup(raw) {
+    let payload;
+    try { payload = typeof raw === "string" ? JSON.parse(raw) : raw; } catch (error) { throw new Error("The backup file is not valid JSON."); }
+    if (!payload || payload.format !== "the-null-test-case" || payload.backupVersion !== 1 || !payload.state || typeof payload.state !== "object" || Array.isArray(payload.state)) {
+      throw new Error("This file is not a supported THE NULL TEST case backup.");
+    }
+    if (payload.state.schemaVersion != null && (!Number.isInteger(payload.state.schemaVersion) || payload.state.schemaVersion < 1 || payload.state.schemaVersion > 6)) {
+      throw new Error("The case file version is not supported.");
+    }
+    const restored = new Investigation(payload.state);
+    if (!Number.isInteger(restored.state.chapter) || restored.state.chapter < 1 || restored.state.chapter > 4) throw new Error("The case file contains an invalid chapter marker.");
+    return restored;
+  }
   static load() {
     try { return new Investigation(JSON.parse(localStorage.getItem("null-test-save") || "null")); }
     catch (error) { return new Investigation(); }

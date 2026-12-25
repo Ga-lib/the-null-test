@@ -48,7 +48,22 @@ function openCaseArchive(){
  modal.classList.remove("hidden");$("#archiveBack").onclick=()=>modal.classList.add("hidden");
 }
 function replayInvestigation(){if(!run.startReplay()){status("The full carrier report must be filed before a replay can begin.");return;}activeChapter=1;selected="clock1";mode="observe";modal.classList.add("hidden");updateUI();showInspector("clock1");status("REPLAY "+run.state.replayCount+" INITIALIZED · Previous case archived. Persistent secrets retained.");}
-function openPause(){modalContent.innerHTML='<p class="eyebrow">CASE 001</p><h2>Investigation paused</h2><p>Your progress is saved on this device.</p><button class="choice-btn" id="resume">RETURN TO ROOM</button><button class="choice-btn" id="caseArchive">OPEN CASE ARCHIVE</button><button class="choice-btn" id="reset">ERASE CASE FILE AND RESTART</button>';modal.classList.remove("hidden");$("#resume").onclick=()=>modal.classList.add("hidden");$("#caseArchive").onclick=openCaseArchive;$("#reset").onclick=()=>{if(confirm("Erase this investigation from this device?")){localStorage.removeItem("null-test-save");run=new Investigation();activeChapter=1;selected="clock1";mode="observe";modal.classList.add("hidden");updateUI();showInspector("clock1");status("A new investigation begins.");}};}
+function exportCaseBackup(){
+ const payload=run.exportBackup(),blob=new Blob([payload],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="the-null-test-case-backup.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ status("CASE BACKUP EXPORTED · Store the JSON file somewhere safe.");beep(620);
+}
+function importCaseBackup(file){
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{try{
+  if(!confirm("Import this backup and replace the case currently stored on this device?"))return;
+  const restored=Investigation.importBackup(String(reader.result||""));restored.save();run=restored;activeChapter=run.state.chapter||1;selected=activeChapter===1?"clock1":activeChapter===2?"monitorA":activeChapter===3?"glass":"reel";mode="observe";modal.classList.add("hidden");updateUI();showInspector(selected);status("CASE BACKUP RESTORED · "+(run.state.completedRuns.length)+" archived runs recovered.");beep(620);
+ }catch(error){alert(error.message||"Could not restore this case backup.");}};
+ reader.onerror=()=>alert("The selected backup file could not be read.");
+ reader.readAsText(file);
+}
+function openPause(){modalContent.innerHTML='<p class="eyebrow">CASE 001</p><h2>Investigation paused</h2><p>Your progress is saved on this device.</p><button class="choice-btn" id="resume">RETURN TO ROOM</button><button class="choice-btn" id="caseArchive">OPEN CASE ARCHIVE</button><button class="choice-btn" id="exportBackup">EXPORT CASE BACKUP</button><button class="choice-btn" id="importBackup">IMPORT CASE BACKUP</button><input id="backupFile" type="file" accept="application/json,.json" hidden><p class="micro">BACKUP FILES CONTAIN YOUR CURRENT PROGRESS AND ARCHIVED ENDINGS.</p><button class="choice-btn" id="reset">ERASE CASE FILE AND RESTART</button>';modal.classList.remove("hidden");$("#resume").onclick=()=>modal.classList.add("hidden");$("#caseArchive").onclick=openCaseArchive;$("#exportBackup").onclick=exportCaseBackup;$("#importBackup").onclick=()=>$("#backupFile").click();$("#backupFile").onchange=e=>importCaseBackup(e.target.files&&e.target.files[0]);$("#reset").onclick=()=>{if(confirm("Erase this investigation from this device?")){localStorage.removeItem("null-test-save");run=new Investigation();activeChapter=1;selected="clock1";mode="observe";modal.classList.add("hidden");updateUI();showInspector("clock1");status("A new investigation begins.");}};}
 
 function continueToInterview(){if(!run.unlockInterviewChapter()){status("The reflection has not finished revealing itself.");return;}activeChapter=3;selected="glass";$("#modal").classList.add("hidden");$("#objectName").textContent="SUBJECT RECORD";$("#objectText").textContent="A recording of an interview you do not remember attending. The glass is already occupied." ;$("#sceneHint").textContent="INTERVIEW ROOM / SUBJECT 01";updateUI();status("CHAPTER 03 UNSEALED · The reflection has been waiting for you.");}
 function showEpilogue(){
