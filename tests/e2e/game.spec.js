@@ -19,7 +19,7 @@ test("loads the experience and starts a playable investigation", async ({ page }
 });
 
 test("mobile layout has no horizontal page overflow and supports touch investigation", async ({ page, isMobile }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.locator("#startBtn").click();
   await expect(page.locator("#game")).toBeVisible();
 
@@ -40,7 +40,7 @@ test("mobile layout has no horizontal page overflow and supports touch investiga
 });
 
 test("pause menu exposes safe case backup export", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.locator("#startBtn").click();
   await page.locator('.controls button[data-action="pause"]').click();
   await expect(page.locator("#modal")).toBeVisible();
@@ -54,14 +54,14 @@ test("pause menu exposes safe case backup export", async ({ page }) => {
 });
 
 test("PWA manifest and service worker are available", async ({ page, request }) => {
-  const manifestResponse = await request.get("/manifest.webmanifest");
+  const manifestResponse = await request.get("./manifest.webmanifest");
   expect(manifestResponse.ok()).toBeTruthy();
   const manifest = await manifestResponse.json();
   expect(manifest.name).toBe("THE NULL TEST");
   expect(manifest.display).toBe("standalone");
   expect(manifest.icons?.length).toBeGreaterThan(0);
 
-  await page.goto("/");
+  await page.goto("./");
   await page.waitForFunction(() => "serviceWorker" in navigator);
   await expect.poll(() => page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration();
