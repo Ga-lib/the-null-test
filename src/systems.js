@@ -8,9 +8,11 @@ export class Investigation {
     const source = saved && typeof saved === "object" ? saved : {};
     this.state = { ...DEFAULT_STATE, ...source, schemaVersion: 2 };
     for (const key of ["observed", "observedThisCycle", "evidence", "notes"]) {
-      if (!Array.isArray(this.state[key])) this.state[key] = [];
+      this.state[key] = Array.isArray(source[key]) ? [...source[key]] : [...DEFAULT_STATE[key]];
     }
-    if (!Array.isArray(this.state.clockStates) || this.state.clockStates.length !== 3) this.state.clockStates = [...DEFAULT_STATE.clockStates];
+    this.state.clockStates = Array.isArray(source.clockStates) && source.clockStates.length === 3
+      ? [...source.clockStates]
+      : [...DEFAULT_STATE.clockStates];
   }
   save() { try { localStorage.setItem("null-test-save", JSON.stringify(this.state)); } catch (error) {} }
   static load() {
