@@ -37,7 +37,7 @@ class RoomScene extends Phaser.Scene {
   g.lineStyle(2,0x39372f,.9);g.strokeRect(14,14,332,452);g.lineStyle(1,0x8f8774,.65);
   for(let i=0;i<18;i++)g.lineBetween(20+i*18,20,20+i*18,460);
   g.lineStyle(2,0x39372f,1);g.strokeRect(38,55,284,350);g.lineStyle(1,0x8f8774,1);g.strokeRect(48,65,264,330);
-  const drawClock=(x,y,n)=>{g.lineStyle(2,0x39372f,1);g.fillStyle(0xeee7d6,1);g.fillCircle(x,y,25);g.strokeCircle(x,y,25);g.lineStyle(1,0x39372f,1);g.lineBetween(x,y-18,x,y+18);g.lineBetween(x-18,y,x+18,y);g.lineBetween(x,y,x+10,y-8);g.fillStyle(0x8d3b32,1);g.fillCircle(x,y,2);this.add.text(x,y+31,"CLOCK "+n,{fontFamily:"monospace",fontSize:"8px",color:"#514b3e"}).setOrigin(.5);};
+  const drawClock=(x,y,n)=>{g.lineStyle(2,0x39372f,1);g.fillStyle(0xeee7d6,1);g.fillCircle(x,y,25);g.strokeCircle(x,y,25);g.lineStyle(1,0x8f8774,1);for(let k=0;k<12;k++){const a=k*Math.PI/6-Math.PI/2;g.lineBetween(x+Math.cos(a)*19,y+Math.sin(a)*19,x+Math.cos(a)*22,y+Math.sin(a)*22);}const value=n==="B"?run.state.clockStates[1]:(n==="A"?2:8);const a=value*Math.PI/6-Math.PI/2;g.lineStyle(2,0x39372f,1);g.lineBetween(x,y,x+Math.cos(a)*16,y+Math.sin(a)*16);g.fillStyle(0x8d3b32,1);g.fillCircle(x,y,2);this.add.text(x,y+31,"CLOCK "+n,{fontFamily:"monospace",fontSize:"8px",color:"#514b3e"}).setOrigin(.5);};
   drawClock(105,112,"A");drawClock(180,112,"B");drawClock(255,112,"C");
   g.lineStyle(2,0x39372f,1);g.strokeRect(112,232,136,68);g.lineBetween(112,251,248,251);g.strokeRect(158,270,44,26);g.strokeRect(155,313,50,22);g.lineBetween(160,335,155,360);g.lineBetween(200,335,205,360);
   g.strokeRect(145,370,70,15);g.lineBetween(145,385,140,405);g.lineBetween(215,385,220,405);
