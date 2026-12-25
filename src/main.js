@@ -64,6 +64,20 @@ class RoomScene extends Phaser.Scene {
   this.add.text(180,35,"TEST CHAMBER 01",{fontFamily:"monospace",fontSize:"9px",color:"#f05b50",letterSpacing:2}).setOrigin(.5);
   const caption=run.state.ending==="A"?"REPORT FILED · NULL OBSERVATION":(run.state.ending==="B"?"REPORT FILED · ENVIRONMENT FEEDBACK":"SIGNAL ACTIVE // AWAITING INPUT");
   this.add.text(180,466,caption,{fontFamily:"monospace",fontSize:"8px",color:"#7edb83"}).setOrigin(.5);
+  this.fx=this.add.graphics();this.fx.setDepth(20);
+ }
+ update(time){
+  if(!this.fx||!this.fx.active)return;
+  const fx=this.fx;fx.clear();
+  const flicker=.035+Math.sin(time*.0031)*.012+(Math.sin(time*.027)>.994?.065:0);
+  fx.fillStyle(0x9cff87,flicker);fx.fillCircle(180,51,25);
+  for(let i=0;i<15;i++){
+   const x=22+((i*67+Math.sin(time*.00018+i*2.1)*13)%316);
+   const y=76+((i*53+time*(.004+(i%3)*.001))%330);
+   const alpha=.08+((Math.sin(time*.0014+i*1.7)+1)*.08);
+   fx.fillStyle(0xc5ffb5,alpha);fx.fillCircle(x,y,i%4===0?1.25:.7);
+  }
+  if(Math.sin(time*.00113)>.997){const y=90+((time*.11)%285);fx.fillStyle(0xf05b50,.16);fx.fillRect(20,y,320,1);fx.fillStyle(0xbaffad,.12);fx.fillRect(20,y+2,320,1);}
  }
 }
 function createGame(){
