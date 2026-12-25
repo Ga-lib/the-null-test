@@ -85,7 +85,8 @@ class RoomScene extends Phaser.Scene {
   g.lineStyle(1,red,.75);g.strokeCircle(180,275,2);
   g.lineStyle(1,faded,.55);for(let i=0;i<5;i++)g.lineBetween(113+i*7,229,110+i*7,239);
   // Chair exists in one place only; its new position is a state change, not a duplicate.
-  const chairMoved=run.state.ending==="B"?false:run.state.chairMoved;\n  const cx=chairMoved?273:180,cy=chairMoved?345:346;
+  const chairMoved=run.state.ending==="B"?false:run.state.chairMoved;
+  const cx=chairMoved?273:180,cy=chairMoved?345:346;
   g.lineStyle(2,ink,1);g.fillStyle(0xb9ad94,1);g.fillRoundedRect(cx-27,cy-17,54,13,1);g.strokeRoundedRect(cx-27,cy-17,54,13,1);
   g.lineStyle(2,ink,1);g.lineBetween(cx-22,cy-4,cx-26,cy+25);g.lineBetween(cx+22,cy-4,cx+26,cy+25);
   g.lineStyle(1,faded,.8);g.lineBetween(cx-19,cy+3,cx+19,cy+3);
@@ -99,7 +100,8 @@ class RoomScene extends Phaser.Scene {
   g.lineStyle(1,ink,.7);g.lineBetween(63,426,63,445);g.lineBetween(69,429,129,429);g.lineBetween(69,435,121,435);
   this.add.text(96,454,"FIELD LOG",{fontFamily:"monospace",fontSize:"8px",color:"#8d3b32"}).setOrigin(.5);
   this.add.text(180,35,"OBSERVATION ROOM 01",{fontFamily:"monospace",fontSize:"9px",color:"#8d3b32"}).setOrigin(.5);
-  const roomCaption=run.state.ending==="A"?"REPORT FILED · NULL OBSERVATION":(run.state.ending==="B"?"REPORT FILED · ENVIRONMENT FEEDBACK":"TAP AN OBJECT TO EXAMINE");\n  this.add.text(180,466,roomCaption,{fontFamily:"monospace",fontSize:"8px",color:"#777264"}).setOrigin(.5);
+  const roomCaption=run.state.ending==="A"?"REPORT FILED · NULL OBSERVATION":(run.state.ending==="B"?"REPORT FILED · ENVIRONMENT FEEDBACK":"TAP AN OBJECT TO EXAMINE");
+  this.add.text(180,466,roomCaption,{fontFamily:"monospace",fontSize:"8px",color:"#777264"}).setOrigin(.5);
  }
 }
 function createGame(){
@@ -113,4 +115,5 @@ document.querySelectorAll(".controls button").forEach(b=>b.onclick=()=>action(b.
 $("#closeInspector").onclick=()=>{$("#objectName").textContent="FIELD NOTES";$("#objectText").textContent="Select an object in the room to begin." ;$("#objectActions").innerHTML="";};
 $("#modalClose").onclick=()=>modal.classList.add("hidden");
 $("#soundBtn").onclick=()=>{audioOn=!audioOn;$("#soundBtn").textContent="SOUND: "+(audioOn?"ON":"OFF");};
-try{const saved=JSON.parse(localStorage.getItem("null-test-save")||"null");if(saved&&saved.cycle>0)$("#startBtn").innerHTML="RESUME INVESTIGATION <span>↗</span>";}catch(error){}\nif("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+try{const saved=JSON.parse(localStorage.getItem("null-test-save")||"null");if(saved&&saved.cycle>0)$("#startBtn").innerHTML="RESUME INVESTIGATION <span>↗</span>";}catch(error){}
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
