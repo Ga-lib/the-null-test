@@ -285,7 +285,7 @@ test("hidden fourth chapter records a final carrier verdict and restores it", ()
   assert.ok(restored.state.trueEndingText.includes("eventually find the receiver"));
 });
 
-test("schema v7 migrates old saves and initializes archive collections",()=>{const g=new Investigation({schemaVersion:5,ending:"A",evidence:["old-clue"]});assert.equal(g.state.schemaVersion,7);assert.equal(g.state.ending,"A");assert.deepEqual(g.state.completedRuns,[]);assert.deepEqual(g.state.unlockedSecrets,[]);});
+test("schema v7 migrates old saves and initializes archive collections",()=>{const g=new Investigation({schemaVersion:5,ending:"A",evidence:["old-clue"]});assert.equal(g.state.schemaVersion,8);assert.equal(g.state.ending,"A");assert.deepEqual(g.state.completedRuns,[]);assert.deepEqual(g.state.unlockedSecrets,[]);});
 test("completed run archives before replay and permanent secrets survive",()=>{const g=new Investigation();Object.assign(g.state,{ending:"A",archiveEnding:"B",interviewEnding:"A",finalOutcome:"THE COUNTERFEIT MEMORY",transmissionEnding:"B",trueEnding:"THE LAST RECEIVER",trueEndingText:"Archived ending.",evidence:["one"],unlockedSecrets:["ghost-session"]});assert.equal(g.startReplay(),true);assert.equal(g.state.replayCount,1);assert.equal(g.state.ending,null);assert.equal(g.state.completedRuns[0].signature,"ABA");assert.equal(g.state.completedRuns[0].trueEnding,"THE LAST RECEIVER");assert.deepEqual(g.state.unlockedSecrets,["ghost-session"]);assert.equal(new Investigation(g.state).state.completedRuns.length,1);});
 test("replay-only secret unlocks once and persists",()=>{const g=new Investigation();g.state.replayCount=1;g.observe("notebook");g.observe("notebook");assert.deepEqual(g.state.unlockedSecrets,["ghost-session"]);assert.equal(g.state.secretNotes.length,1);assert.deepEqual(new Investigation(g.state).state.unlockedSecrets,["ghost-session"]);});
 test("zero-file secret follows A-B path",()=>{const g=new Investigation();g.state.ending="A";g.state.archiveEnding="B";g.playInterviewTape();g.observeInterview("terminal");g.waitInterview();g.decodeInterviewTranscript();assert.ok(g.state.unlockedSecrets.includes("zero-file"));});
@@ -323,4 +323,29 @@ test("schema v7 preserves v6 archives and initializes origin chapter",()=>{
  assert.equal(g.state.schemaVersion,7);
  assert.deepEqual(g.state.originAnswers,[]);
  assert.equal(g.state.replayCount,2);
+});
+
+test("origin room requires three secrets and its complete environmental puzzle",()=>{
+ const g=new Investigation();
+ assert.equal(g.beginOriginRoom().ok,false);
+ g.state.unlockedSecrets=["ghost-session","zero-file","observer-signature"];
+ assert.equal(g.beginOriginRoom().ok,true);
+ g.observeOrigin("originTerminal");g.observeOrigin("signalMirror");
+ assert.equal(g.interactOrigin("recordPedestal").ok,false);
+ g.waitOrigin();
+ assert.ok(g.state.originEvidence.includes("borrowed-shadow"));
+ assert.equal(g.interactOrigin("recordPedestal").ok,true);
+ g.observeOrigin("observationWindow");
+ assert.ok(g.state.originEvidence.includes("origin-grid"));
+ assert.ok(g.state.originEvidence.includes("first-carrier"));
+ assert.equal(g.interactOrigin("originDoor").ok,true);
+ assert.equal(g.originPuzzleStatus().ready,true);
+ const restored=new Investigation(g.state);
+ assert.equal(restored.state.originDoorUnlocked,true);
+ assert.equal(restored.state.originEvidence.length,5);
+});
+test("origin door remains locked until environmental evidence is complete",()=>{
+ const g=new Investigation({unlockedSecrets:["ghost-session","zero-file","observer-signature"]});
+ g.beginOriginRoom();g.observeOrigin("originTerminal");g.observeOrigin("signalMirror");g.waitOrigin();g.interactOrigin("recordPedestal");
+ assert.equal(g.interactOrigin("originDoor").ok,false);
 });

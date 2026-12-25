@@ -65,3 +65,7 @@ Open the in-game menu and choose **EXPORT CASE BACKUP** to download a JSON copy 
 ## Hidden Chapter 05 — Origin Room
 
 Collect all three permanent secret records (GHOST SESSION, ZERO FILE, and OBSERVER SIGNATURE), then open **CASE ARCHIVE** and enter **ORIGIN ROOM**. The three-stage interrogation records your interpretation of the network's origin and seals a permanent verdict in the case archive. Your answers are saved between sessions.
+
+## Chapter 5 — The Origin Room (playable hidden chapter)
+
+The Origin Room is a separate environmental investigation, unlocked only after all three permanent secret records are recovered. Inspect the terminal and signal mirror, leave the mirror unwatched for an interval, recover the authorless spool, then inspect the observation window to complete the four-record puzzle and open the exit. The three-question origin interrogation is gated behind the environmental finale. Progress is saved locally and included in case backups.

@@ -1,5 +1,5 @@
-const CACHE="null-test-v24";
-const FILES=["./","./index.html","./styles.css","./src/main.js","./src/systems.js","./assets/chamber.svg","./assets/archive.svg","./assets/interview.svg","./assets/transmission.svg"];
+const CACHE="null-test-v25";
+const FILES=["./","./index.html","./styles.css","./src/main.js","./src/systems.js","./assets/chamber.svg","./assets/archive.svg","./assets/interview.svg","./assets/transmission.svg","./assets/origin.svg"];
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
 });
