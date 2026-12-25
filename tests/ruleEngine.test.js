@@ -63,7 +63,7 @@ test("saved investigations restore progress and tolerate older saves", () => {
   const restored = Investigation.load();
   assert.equal(restored.state.cycle, 1);
   assert.equal(restored.state.observed.includes("clock1"), true);
-  assert.equal(restored.state.schemaVersion, 3);
+  assert.equal(restored.state.schemaVersion, 4);
   const migrated = new Investigation({ cycle: 3, evidence: ["old-clue"] });
   assert.equal(migrated.state.observedThisCycle.length, 0);
   assert.equal(migrated.state.deskOpened, false);
@@ -111,7 +111,7 @@ test("Memory Archive ending is gated and persists", () => {
 });
 test("schema v2 saves migrate without losing Chapter 1 progress", () => {
   const old = new Investigation({schemaVersion:2,cycle:4,evidence:["silent-minute"],ending:"A"});
-  assert.equal(old.state.schemaVersion,3);
+  assert.equal(old.state.schemaVersion,4);
   assert.equal(old.state.cycle,4);
   assert.equal(old.state.ending,"A");
   assert.equal(old.state.archiveEvidence.length,0);
@@ -189,4 +189,55 @@ test("Interview notes and hypothesis persist independently", () => {
   assert.equal(restored.state.archiveHypothesis, "The archive is fabricated.");
   assert.equal(restored.state.interviewHypothesis, "The subject is a copy.");
   assert.equal(restored.state.interviewNotes.length, 1);
+});
+
+test("Chapter 1 interpretation changes the archive evidence and dialogue", () => {
+  const measured = new Investigation();
+  measured.state.ending = "A";
+  measured.playArchiveTape();
+  assert.match(measured.state.archiveNotes[0].text, /CALIBRATION TEST/);
+  assert.match(measured.describeArchive("monitorB"), /operator/);
+  const adaptive = new Investigation();
+  adaptive.state.ending = "B";
+  adaptive.playArchiveTape();
+  assert.match(adaptive.state.archiveNotes[0].text, /LEARNED YOU/);
+  assert.match(adaptive.describeArchive("monitorB"), /shadow moves before/);
+});
+test("Chapter 2 interpretation changes the interview recording", () => {
+  const measured = new Investigation();
+  measured.state.ending = "A";
+  measured.state.archiveEnding = "A";
+  measured.playInterviewTape();
+  assert.match(measured.state.interviewNotes[0].text, /calibration notes/);
+  const fabricated = new Investigation();
+  fabricated.state.ending = "B";
+  fabricated.state.archiveEnding = "B";
+  fabricated.playInterviewTape();
+  assert.match(fabricated.state.interviewNotes[0].text, /imitate a memory/);
+});
+test("all eight combinations of three chapter choices produce distinct final outcomes", () => {
+  const outcomes = new Set();
+  for (const chamber of ["A","B"]) for (const archive of ["A","B"]) for (const subject of ["A","B"]) {
+    const game = new Investigation();
+    game.state.ending = chamber;
+    game.state.archiveEnding = archive;
+    game.state.interviewDoorUnlocked = true;
+    for (let i = 0; i < 4; i++) game.addInterviewEvidence("branch-" + i, "Branch clue " + i);
+    assert.equal(game.chooseInterviewEnding(subject), true);
+    outcomes.add(game.state.finalOutcome);
+    assert.match(game.state.interviewNotes.at(-1).text, new RegExp("Chamber " + chamber));
+    const restored = new Investigation(game.state);
+    assert.equal(restored.state.finalOutcome, game.state.finalOutcome);
+  }
+  assert.equal(outcomes.size, 8);
+});
+test("Chapter 3 transcript explicitly carries earlier filed choices", () => {
+  const game = new Investigation();
+  game.state.ending = "B";
+  game.state.archiveEnding = "A";
+  game.playInterviewTape();
+  game.observeInterview("terminal");
+  game.waitInterview();
+  assert.equal(game.decodeInterviewTranscript().ok, true);
+  assert.match(game.state.interviewNotes.at(-1).text, /CHAMBER B \/ ARCHIVE A/);
 });
