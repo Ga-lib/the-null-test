@@ -63,7 +63,7 @@ test("saved investigations restore progress and tolerate older saves", () => {
   const restored = Investigation.load();
   assert.equal(restored.state.cycle, 1);
   assert.equal(restored.state.observed.includes("clock1"), true);
-  assert.equal(restored.state.schemaVersion, 5);
+  assert.equal(restored.state.schemaVersion, 6);
   const migrated = new Investigation({ cycle: 3, evidence: ["old-clue"] });
   assert.equal(migrated.state.observedThisCycle.length, 0);
   assert.equal(migrated.state.deskOpened, false);
@@ -111,7 +111,7 @@ test("Memory Archive ending is gated and persists", () => {
 });
 test("schema v2 saves migrate without losing Chapter 1 progress", () => {
   const old = new Investigation({schemaVersion:2,cycle:4,evidence:["silent-minute"],ending:"A"});
-  assert.equal(old.state.schemaVersion,5);
+  assert.equal(old.state.schemaVersion,6);
   assert.equal(old.state.cycle,4);
   assert.equal(old.state.ending,"A");
   assert.equal(old.state.archiveEvidence.length,0);
@@ -284,3 +284,9 @@ test("hidden fourth chapter records a final carrier verdict and restores it", ()
   assert.equal(restored.state.chapter, 4);
   assert.ok(restored.state.trueEndingText.includes("eventually find the receiver"));
 });
+
+test("schema v6 migrates old saves and initializes archive collections",()=>{const g=new Investigation({schemaVersion:5,ending:"A",evidence:["old-clue"]});assert.equal(g.state.schemaVersion,6);assert.equal(g.state.ending,"A");assert.deepEqual(g.state.completedRuns,[]);assert.deepEqual(g.state.unlockedSecrets,[]);});
+test("completed run archives before replay and permanent secrets survive",()=>{const g=new Investigation();Object.assign(g.state,{ending:"A",archiveEnding:"B",interviewEnding:"A",finalOutcome:"THE COUNTERFEIT MEMORY",transmissionEnding:"B",trueEnding:"THE LAST RECEIVER",trueEndingText:"Archived ending.",evidence:["one"],unlockedSecrets:["ghost-session"]});assert.equal(g.startReplay(),true);assert.equal(g.state.replayCount,1);assert.equal(g.state.ending,null);assert.equal(g.state.completedRuns[0].signature,"ABA");assert.equal(g.state.completedRuns[0].trueEnding,"THE LAST RECEIVER");assert.deepEqual(g.state.unlockedSecrets,["ghost-session"]);assert.equal(new Investigation(g.state).state.completedRuns.length,1);});
+test("replay-only secret unlocks once and persists",()=>{const g=new Investigation();g.state.replayCount=1;g.observe("notebook");g.observe("notebook");assert.deepEqual(g.state.unlockedSecrets,["ghost-session"]);assert.equal(g.state.secretNotes.length,1);assert.deepEqual(new Investigation(g.state).state.unlockedSecrets,["ghost-session"]);});
+test("zero-file secret follows A-B path",()=>{const g=new Investigation();g.state.ending="A";g.state.archiveEnding="B";g.playInterviewTape();g.observeInterview("terminal");g.waitInterview();g.decodeInterviewTranscript();assert.ok(g.state.unlockedSecrets.includes("zero-file"));});
+test("observer signature secret follows final receiver inspection",()=>{const g=new Investigation();g.state.transmissionEnding="A";g.state.trueEnding="THE FIRST MESSAGE";g.observeTransmission("receiver");assert.ok(g.state.unlockedSecrets.includes("observer-signature"));});

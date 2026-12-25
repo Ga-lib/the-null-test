@@ -1,5 +1,5 @@
 const DEFAULT_STATE = {
-  schemaVersion: 5, cycle: 0, observed: [], observedThisCycle: [], evidence: [], notes: [],
+  schemaVersion: 6, replayCount: 0, completedRuns: [], unlockedSecrets: [], secretNotes: [], cycle: 0, observed: [], observedThisCycle: [], evidence: [], notes: [],
   chairMoved: false, deskOpened: false, doorUnlocked: false, ending: null,
   clockStates: [2, 5, 8], lastAction: "", hypothesis: "", chapter: 1,
   archiveCycle: 0, archiveObserved: [], archiveObservedThisCycle: [], archiveEvidence: [], archiveNotes: [],
@@ -67,7 +67,11 @@ export const FINAL_EPILOGUES = {
 export class Investigation {
   constructor(saved = null) {
     const source = saved && typeof saved === "object" ? saved : {};
-    this.state = { ...DEFAULT_STATE, ...source, schemaVersion: 5 };
+    this.state = { ...DEFAULT_STATE, ...source, schemaVersion: 6 };
+    this.state.replayCount = Number.isInteger(source.replayCount) && source.replayCount >= 0 ? source.replayCount : 0;
+    this.state.completedRuns = Array.isArray(source.completedRuns) ? source.completedRuns.slice(-20) : [];
+    this.state.unlockedSecrets = Array.isArray(source.unlockedSecrets) ? [...new Set(source.unlockedSecrets)] : [];
+    this.state.secretNotes = Array.isArray(source.secretNotes) ? [...source.secretNotes] : [];
     for (const key of ["observed", "observedThisCycle", "evidence", "notes", "archiveObserved", "archiveObservedThisCycle", "archiveEvidence", "archiveNotes", "interviewObserved", "interviewObservedThisCycle", "interviewEvidence", "interviewNotes", "transmissionObserved", "transmissionObservedThisCycle", "transmissionEvidence", "transmissionNotes"]) {
       this.state[key] = Array.isArray(source[key]) ? [...source[key]] : [...DEFAULT_STATE[key]];
     }
@@ -81,6 +85,20 @@ export class Investigation {
     catch (error) { return new Investigation(); }
   }
   has(id) { return this.state.evidence.includes(id); }
+  unlockSecret(id, text) {
+    const s = this.state;
+    if (s.unlockedSecrets.includes(id)) return false;
+    s.unlockedSecrets.push(id); s.secretNotes.push({ id, text, replay: s.replayCount }); this.save(); return true;
+  }
+  startReplay() {
+    const s = this.state;
+    if (!s.transmissionEnding || !s.trueEnding) return false;
+    const signature = (s.ending || "?") + (s.archiveEnding || "?") + (s.interviewEnding || "?");
+    s.completedRuns.push({ run:s.replayCount+1, signature, finalOutcome:s.finalOutcome||"UNRESOLVED", trueEnding:s.trueEnding, trueEndingText:s.trueEndingText, choices:[s.ending,s.archiveEnding,s.interviewEnding,s.transmissionEnding], evidenceCount:s.evidence.length+s.archiveEvidence.length+s.interviewEvidence.length+s.transmissionEvidence.length });
+    const replayCount=s.replayCount+1, completedRuns=s.completedRuns.slice(-20), unlockedSecrets=[...s.unlockedSecrets], secretNotes=[...s.secretNotes];
+    this.state={...DEFAULT_STATE,replayCount,completedRuns,unlockedSecrets,secretNotes,schemaVersion:6}; this.save(); return true;
+  }
+  caseArchive() { return { replayCount:this.state.replayCount, completedRuns:this.state.completedRuns, unlockedSecrets:this.state.unlockedSecrets, secretNotes:this.state.secretNotes, outcomes:Object.values(FINAL_EPILOGUES).map(item=>({id:item.id,title:item.title})) }; }
   addEvidence(id, text) {
     if (this.has(id)) return false;
     this.state.evidence.push(id);
@@ -93,6 +111,7 @@ export class Investigation {
     if (!s.observed.includes(id)) s.observed.push(id);
     if (!s.observedThisCycle.includes(id)) s.observedThisCycle.push(id);
     s.lastAction = "observed " + id;
+    if (id === "notebook" && s.replayCount > 0) this.unlockSecret("ghost-session", "A page has appeared, dated tomorrow. It describes a replay you have not started yet.");
     if (id === "desk" && s.deskOpened) {
       this.addEvidence("second-handwriting", "A second line has appeared beneath the first: YOU WERE NOT THE FIRST TO OPEN THIS. The ink is still wet.");
     }
@@ -281,6 +300,7 @@ export class Investigation {
     if (!s.interviewTapePlayed || !s.interviewObserved.includes("terminal") || s.interviewCycle < 1) return { ok: false, message: "SESSION 00 remains locked. Play the subject recording, inspect the terminal, and allow one interval to pass." };
     if (s.interviewTranscriptDecoded) return { ok: false, message: "SESSION 00 is already decoded." };
     s.interviewTranscriptDecoded = true;
+    if (s.ending === "A" && s.archiveEnding === "B") this.unlockSecret("zero-file", "FILE 00 appears twice in the index: once as an original record, once as a manufactured copy. Both entries carry your signature.");
     this.addInterviewEvidence("session-zero", "SESSION 00 lists the interviewer as SUBJECT 01 and the interviewee as YOU. The session predates your birth. Earlier reports: CHAMBER " + (s.ending || "UNFILED") + " / ARCHIVE " + (s.archiveEnding || "UNFILED") + ".");
     this.save();
     return { ok: true, message: "SESSION 00 decoded. The interviewer and subject fields have been reversed." };
@@ -299,6 +319,7 @@ export class Investigation {
     const s = this.state;
     if (!s.transmissionObserved.includes(id)) s.transmissionObserved.push(id);
     if (!s.transmissionObservedThisCycle.includes(id)) s.transmissionObservedThisCycle.push(id);
+    if (id === "receiver" && s.transmissionEnding) this.unlockSecret("observer-signature", "The receiver displays an observer signature matching the device holding this case file.");
     if (id === "wall" && s.transmissionDecoded) this.addTransmissionEvidence("wall-phrase", "A sentence appears beneath the paint: THE FIRST MESSAGE WAS YOURS.");
     if (id === "hatch" && s.transmissionDecoded) this.addTransmissionEvidence("hatch-response", "The hatch vibrates in the rhythm of the three decisions you filed. It is answering, not opening.");
     s.lastAction = "observed transmission " + id; this.save(); return this.describeTransmission(id);

@@ -52,3 +52,8 @@ The final interview now resolves into eight distinct epilogue scenes. Each three
 ## Chapter 4 — The Carrier Room (hidden finale)
 
 The fourth chapter unlocks after viewing the post-session epilogue. The receiver reel contains the three decisions from the completed case. Observe the console, play the reel, wait while the receiver is unattended, decode the carrier, and recover four records to open the floor hatch. The final choice reframes the entire investigation: either the rooms assembled a message for a future listener, or the listener was always part of the record.
+
+
+## Post-game system — Case Archive
+
+The Case Archive stores completed run signatures, named outcomes, and final carrier verdicts. Starting a new investigation archives the completed run before resetting chapter progress; permanent discoveries survive replay. Three hidden records can be found across replays and specific choice paths: GHOST SESSION, ZERO FILE, and OBSERVER SIGNATURE. The archive is available from the pause menu and final carrier report. Existing version-5 saves migrate forward without losing current investigation progress.
