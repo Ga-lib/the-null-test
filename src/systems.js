@@ -23,5 +23,4 @@ export class Investigation {
     if(id==="notebook")return "FIELD NOTEBOOK · The previous investigator wrote one sentence: “Absence is also a measurement.”";
     return "Nothing unusual."; 
   }
-  }
 }
