@@ -21,3 +21,20 @@ button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px so
 .scene-hotspots button:focus-visible{z-index:2}
 
 .scene-hotspots button[hidden]{display:none!important}
+
+/* Eight path-specific post-session scenes. */
+.epilogue-scene{position:relative;min-height:170px;margin:14px 0;padding:12px;overflow:hidden;border:1px solid #397344;background:radial-gradient(ellipse at center,#102b17 0,#020704 72%);display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
+.epilogue-art{position:relative;flex:1;min-height:112px;display:flex;align-items:center;justify-content:center;gap:13px}
+.epilogue-art i{display:block;width:38px;height:48px;border:2px solid #73d77b;border-radius:3px;box-shadow:0 0 13px #49ff6040,inset 0 0 12px #49ff6020;position:relative}
+.epilogue-art i:after{content:"";position:absolute;left:5px;right:5px;top:19px;border-top:1px solid #9cff9b}
+.epilogue-art b{position:absolute;width:4px;height:4px;border-radius:50%;background:#f05b50;box-shadow:0 0 12px #f05b50;top:8px;right:14px}
+.epilogue-scene>span{display:block;text-align:center;color:#a6ed9e;font:8px var(--mono);letter-spacing:1.3px;padding-top:8px;border-top:1px dashed #397344}
+.epilogue-preserved-original .epilogue-art i{height:62px;border-radius:50%}.epilogue-preserved-original .epilogue-art:after{content:"02:17  /  02:17  /  02:17";position:absolute;bottom:0;color:#baffae;font:9px var(--mono);letter-spacing:2px}
+.epilogue-borrowed-witness .epilogue-art{background:repeating-linear-gradient(0deg,transparent 0 13px,#80ff8520 14px);border:1px dashed #397344}.epilogue-borrowed-witness .epilogue-art i{width:75%;height:3px;border:0;background:#8cff8c;box-shadow:0 0 12px #8cff8c;transform:rotate(-4deg)}
+.epilogue-counterfeit-memory .epilogue-art i{width:25px;height:72px;border-color:#507a53;opacity:.55}.epilogue-counterfeit-memory .epilogue-art i:nth-child(2){opacity:.15}.epilogue-counterfeit-memory .epilogue-art b{width:35px;height:48px;border:1px solid #e85d52;background:transparent;border-radius:2px}
+.epilogue-memory-escaped .epilogue-art{justify-content:flex-start;padding-left:12%}.epilogue-memory-escaped .epilogue-art i{width:13px;height:22px;border:0;border-bottom:3px solid #9cff9b;transform:rotate(-24deg);border-radius:50%;box-shadow:0 0 10px #9cff9b}
+.epilogue-imitation-subject .epilogue-art i{width:54px;height:58px;border-radius:3px 3px 12px 12px}.epilogue-imitation-subject .epilogue-art i:nth-child(2){transform:translateY(-7px);border-color:#f0786d}
+.epilogue-replaced-observer .epilogue-art{border:2px solid #6fcf79;box-shadow:inset 0 0 20px #52ff5a22}.epilogue-replaced-observer .epilogue-art i:first-child{opacity:0}.epilogue-replaced-observer .epilogue-art i:nth-child(2){height:76px;width:48px;border-radius:50%}
+.epilogue-self-written-record .epilogue-art i{width:70%;height:78px;border-color:#a9d9a0;background:repeating-linear-gradient(0deg,transparent 0 10px,#8cff8c55 11px);transform:rotate(-4deg)}
+.epilogue-null-original .epilogue-art i{border-radius:50%;border-color:#55745a;box-shadow:none}.epilogue-null-original .epilogue-art i:after{display:none}.epilogue-null-original .epilogue-art b{top:50%;right:50%;width:7px;height:7px}
+@media(prefers-reduced-motion:no-preference){.epilogue-scene{animation:epilogue-flicker 4s steps(1) infinite}.epilogue-borrowed-witness .epilogue-art i{animation:record-line 2s steps(2) infinite}@keyframes epilogue-flicker{0%,94%,100%{filter:none}95%{filter:brightness(1.7) contrast(1.4)}97%{filter:brightness(.7)}}@keyframes record-line{50%{opacity:.35;transform:translateX(8px) rotate(-4deg)}}}

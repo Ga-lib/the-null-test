@@ -3,7 +3,66 @@ const DEFAULT_STATE = {
   chairMoved: false, deskOpened: false, doorUnlocked: false, ending: null,
   clockStates: [2, 5, 8], lastAction: "", hypothesis: "", chapter: 1,
   archiveCycle: 0, archiveObserved: [], archiveObservedThisCycle: [], archiveEvidence: [], archiveNotes: [],
-  archiveTapePlayed: false, archiveFileDecoded: false, archiveDoorUnlocked: false, archiveEnding: null, archiveHypothesis: "", interviewCycle: 0, interviewObserved: [], interviewObservedThisCycle: [], interviewEvidence: [], interviewNotes: [], interviewTapePlayed: false, interviewTranscriptDecoded: false, interviewDoorUnlocked: false, interviewEnding: null, interviewHypothesis: ""
+  archiveTapePlayed: false, archiveFileDecoded: false, archiveDoorUnlocked: false, archiveEnding: null, archiveHypothesis: "", interviewCycle: 0, interviewObserved: [], interviewObservedThisCycle: [], interviewEvidence: [], interviewNotes: [], interviewTapePlayed: false, interviewTranscriptDecoded: false, interviewDoorUnlocked: false, interviewEnding: null, interviewHypothesis: "", finalOutcome: null, epilogueId: null, epilogueSeen: false
+};
+
+export const FINAL_EPILOGUES = {
+  "AAA": {
+    "id": "preserved-original",
+    "title": "THE PRESERVED ORIGINAL",
+    "reveal": "The operator behind the glass raises one hand. Your reflection does not. A calibration sheet slides under the door with your signature already dry.",
+    "caption": "THE ORIGINAL WAS KEPT. THE WITNESS WAS NOT.",
+    "scene": "A figure stands behind a pane of green glass; three clock faces align at 02:17."
+  },
+  "AAB": {
+    "id": "borrowed-witness",
+    "title": "THE BORROWED WITNESS",
+    "reveal": "The transcript rewrites its final line while you read it: YOU ARE THE COPY. A second line appears beneath it in your handwriting: I KNOW.",
+    "caption": "THE RECORD HAS LEARNED TO TESTIFY.",
+    "scene": "A paper transcript unspools from a terminal, its final line glowing as if freshly typed."
+  },
+  "ABA": {
+    "id": "counterfeit-memory",
+    "title": "THE COUNTERFEIT MEMORY",
+    "reveal": "Every archive shelf loses its label. The photographs remain, but every face is yours. FILE 00 closes itself and its index returns one blank entry.",
+    "caption": "A MEMORY CAN BE PERFECT AND STILL BE FALSE.",
+    "scene": "Endless dark archive shelves fade into blank phosphor rectangles; one file drawer hangs open."
+  },
+  "ABB": {
+    "id": "memory-escaped",
+    "title": "THE MEMORY THAT ESCAPED",
+    "reveal": "The exit seal releases without a sound. Green footprints cross the threshold from the room toward the corridor. None lead back to you.",
+    "caption": "SOMETHING LEFT BEFORE YOU DID.",
+    "scene": "A sealed steel door stands ajar; luminous footprints continue beyond the frame."
+  },
+  "BAA": {
+    "id": "imitation-subject",
+    "title": "THE IMITATION SUBJECT",
+    "reveal": "A second chair appears beside the first. Its seat is warm. The speaker asks which one of you should answer, then records both voices under SUBJECT 01.",
+    "caption": "THE ROOM NO LONGER NEEDS AN ORIGINAL.",
+    "scene": "Two identical steel interview chairs face the observation glass under a single red recording light."
+  },
+  "BAB": {
+    "id": "replaced-observer",
+    "title": "THE REPLACED OBSERVER",
+    "reveal": "Your reflection moves away from the glass and sits at the terminal. The screen changes to SUBJECT 01. The chair on your side is now empty.",
+    "caption": "THE OBSERVER HAS BECOME THE OBSERVED.",
+    "scene": "A mirror-like glass pane shows a seated silhouette at the opposite terminal, while the near chair is empty."
+  },
+  "BBA": {
+    "id": "self-written-record",
+    "title": "THE SELF-WRITTEN RECORD",
+    "reveal": "The field notebook opens to a page you never wrote. It contains this report, including the choice you just made. The final sentence is unfinished: NEXT TIME, DO NOT—",
+    "caption": "THE REPORT WAS WRITTEN FROM INSIDE THE TEST.",
+    "scene": "An open field notebook fills the desk; green handwriting appears line by line beneath a desk lamp."
+  },
+  "BBB": {
+    "id": "null-original",
+    "title": "THE NULL ORIGINAL",
+    "reveal": "Every clock face goes blank. The speaker repeats the first sentence from the chamber, but the words arrive in reverse order. The terminal prints: NO ORIGINAL FOUND.",
+    "caption": "THE NULL RECORD IS THE ONLY RECORD.",
+    "scene": "Three blank clock faces hang above a silent terminal; a red indicator remains lit."
+  }
 };
 export class Investigation {
   constructor(saved = null) {
@@ -242,6 +301,8 @@ export class Investigation {
     const pair = (s.ending || "?") + (s.archiveEnding || "?") + choice;
     const outcomes = { AAA: "THE PRESERVED ORIGINAL", AAB: "THE BORROWED WITNESS", ABA: "THE COUNTERFEIT MEMORY", ABB: "THE MEMORY THAT ESCAPED", BAA: "THE IMITATION SUBJECT", BAB: "THE REPLACED OBSERVER", BBA: "THE SELF-WRITTEN RECORD", BBB: "THE NULL ORIGINAL" };
     s.finalOutcome = outcomes[pair] || "THE UNRESOLVED SUBJECT";
+    s.epilogueId = FINAL_EPILOGUES[pair]?.id || null;
+    s.epilogueSeen = false;
     this.addInterviewEvidence("interview-interpretation", "Final interpretation " + pair + ": " + s.finalOutcome + ". Chamber " + (s.ending || "unfiled") + "; archive " + (s.archiveEnding || "unfiled") + "; subject " + choice + ".");
     s.chapter = 3;
     s.lastAction = "filed interview interpretation " + choice;

@@ -241,3 +241,24 @@ test("Chapter 3 transcript explicitly carries earlier filed choices", () => {
   assert.equal(game.decodeInterviewTranscript().ok, true);
   assert.match(game.state.interviewNotes.at(-1).text, /CHAMBER B \/ ARCHIVE A/);
 });
+
+test("all eight final paths create distinct persistent epilogue scenes", () => {
+  const ids = new Set();
+  for (const chamber of ["A","B"]) for (const archive of ["A","B"]) for (const subject of ["A","B"]) {
+    const game = new Investigation();
+    game.state.ending = chamber;
+    game.state.archiveEnding = archive;
+    game.state.interviewDoorUnlocked = true;
+    for (let i = 0; i < 4; i++) game.addInterviewEvidence("epilogue-" + i, "Evidence " + i);
+    assert.equal(game.chooseInterviewEnding(subject), true);
+    assert.ok(game.state.epilogueId);
+    assert.equal(game.state.epilogueSeen, false);
+    ids.add(game.state.epilogueId);
+    const restored = new Investigation(game.state);
+    assert.equal(restored.state.epilogueId, game.state.epilogueId);
+    restored.state.epilogueSeen = true;
+    restored.save();
+    assert.equal(new Investigation(restored.state).state.epilogueSeen, true);
+  }
+  assert.equal(ids.size, 8);
+});

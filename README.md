@@ -44,3 +44,7 @@ A third room becomes available only after completing the Memory Archive and insp
 - Phaser 3 is loaded from jsDelivr.
 - GitHub Actions checks JavaScript syntax, runs the rule-engine tests, and deploys to GitHub Pages.
 - The service worker caches the core game files for repeat visits; the initial load needs an internet connection.
+
+## Eight post-session epilogues
+
+The final interview now resolves into eight distinct epilogue scenes. Each three-choice path has its own visual composition, environmental reveal, and post-credit line. The selected epilogue is stored in the local case file and can be reopened when the completed investigation is resumed.
