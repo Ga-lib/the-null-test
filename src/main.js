@@ -34,6 +34,7 @@ function showEnding(){
 function action(name){document.querySelectorAll(".controls button").forEach(b=>b.classList.toggle("active",b.dataset.action===name));$("#sceneHint").textContent=name==="observe"?"TAP AN OBJECT TO INSPECT":name==="interact"?"TAP AN OBJECT TO INTERACT":name==="wait"?"TIME ADVANCED / LOOK AGAIN":"INVESTIGATION CONTROLS";if(name==="journal"){openJournal();return;}if(name==="pause"){openPause();return;}if(name==="wait"){const before=run.state.notes.length;run.wait();const newEvidence=run.state.notes.length>before;status(newEvidence?"Something changed while you were not looking. Check the journal.":"You wait. Nothing changes in the room.");beep(newEvidence?310:260,newEvidence?.2:.15);updateUI();if(run.state.evidence.length>=6&&run.state.doorUnlocked&&!run.state.ending)setTimeout(showEnding,450);return;}mode=name;$("#objectActions").innerHTML="";status(name==="observe"?"Observation mode: select an object.":"Interaction mode: select an object.");}
 class RoomScene extends Phaser.Scene {
  constructor(){super("RoomScene");}
+ preload(){this.load.svg("chamber","./assets/chamber.svg",{width:720,height:960});}
  create(){
   scene=this;this.selectedId=null;this.drawRoom();
   this.input.on("pointerdown",p=>{
@@ -46,65 +47,21 @@ class RoomScene extends Phaser.Scene {
  }
  drawRoom(){
   this.children.removeAll(true);
-  const g=this.add.graphics();
-  const ink=0x8edb8c, faded=0x3f8c4d, red=0xf05b50, paper=0x061009, light=0x0c1b10;
-  // Paper and irregular pencil frame.
-  g.fillStyle(paper,1);g.fillRect(0,0,360,480);
-  g.lineStyle(1,0x367444,.45);
-  for(let i=0;i<34;i++){
-   const x=18+(i*47)%326,y=24+(i*83)%430;
-   g.lineBetween(x,y,x+3+(i%4),y-2+(i%3));
+  this.add.image(180,240,"chamber").setDisplaySize(360,480);
+  const g=this.add.graphics(),ink=0x9aff91,red=0xf05b50,green=0x4b9855;
+  const clockXs=[105,180,255];
+  run.state.clockStates.forEach((v,i)=>{const x=clockXs[i],y=116,a=(v%12)*Math.PI/6-Math.PI/2;g.lineStyle(2,ink,.95);g.lineBetween(x,y,x+Math.cos(a)*13,y+Math.sin(a)*13);g.lineStyle(1,red,.95);g.lineBetween(x,y,x+Math.cos(a+1.7)*18,y+Math.sin(a+1.7)*18);g.fillStyle(red,1);g.fillCircle(x,y,2);});
+  if(run.state.chairMoved&&run.state.ending!=="B"){
+   g.fillStyle(0x09180f,1);g.fillRect(143,322,74,80);g.lineStyle(1,green,.25);for(let i=0;i<5;i++)g.lineBetween(145,330+i*13,215,330+i*13);
+   const cx=273,cy=345;g.fillStyle(0x0b1c11,1);g.lineStyle(2,ink,1);g.fillRoundedRect(cx-28,cy-17,56,28,4);g.strokeRoundedRect(cx-28,cy-17,56,28,4);g.lineBetween(cx-22,cy+8,cx-27,cy+37);g.lineBetween(cx+22,cy+8,cx+27,cy+37);g.lineStyle(1,green,.8);g.lineBetween(cx-22,cy-9,cx+22,cy-9);g.lineStyle(1,red,.55);g.lineBetween(218,353,237,361);g.lineBetween(222,347,241,355);
   }
-  g.lineStyle(2,ink,.9);g.strokeRect(14,14,332,452);
-  g.lineStyle(1,faded,.7);g.strokeRect(18,18,324,444);
-  // Wall boards and floor perspective.
-  g.lineStyle(1,faded,.34);
-  for(let i=0;i<16;i++){const x=25+i*20;g.lineBetween(x,22,x-2,190);}
-  for(let i=0;i<8;i++){const y=408+i*7;g.lineBetween(22,y,338,y+((i%2)?1:-1));}
-  g.lineStyle(2,ink,.9);g.strokeRect(38,55,284,350);
-  g.lineStyle(1,faded,.8);g.strokeRect(48,65,264,330);
-  g.lineStyle(1,ink,.45);g.lineBetween(48,190,312,190);g.lineBetween(48,410,312,410);
-  // Clock frames, scratched glass and hands.
-  const drawClock=(x,y,n)=>{
-   g.lineStyle(2,ink,1);g.fillStyle(light,1);g.fillCircle(x,y,26);g.strokeCircle(x,y,26);
-   g.lineStyle(1,faded,.8);g.strokeCircle(x+1,y-1,23);
-   for(let k=0;k<12;k++){
-    const a=k*Math.PI/6-Math.PI/2;
-    g.lineBetween(x+Math.cos(a)*18,y+Math.sin(a)*18,x+Math.cos(a)*22,y+Math.sin(a)*22);
-   }
-   const value=run.state.ending==="A"?2:(n==="B"?run.state.clockStates[1]:(n==="A"?2:8));
-   const a=value*Math.PI/6-Math.PI/2;
-   g.lineStyle(2,ink,1);g.lineBetween(x,y,x+Math.cos(a)*16,y+Math.sin(a)*16);
-   g.lineStyle(1,red,.9);g.lineBetween(x,y,x+Math.cos(a+1.7)*10,y+Math.sin(a+1.7)*10);
-   g.fillStyle(red,1);g.fillCircle(x,y,2);
-   g.lineStyle(1,faded,.35);g.lineBetween(x-13,y-17,x-8,y-20);g.lineBetween(x+13,y+17,x+17,y+14);
-   this.add.text(x,y+34,"CLOCK "+n,{fontFamily:"monospace",fontSize:"8px",color:"#8edb8c"}).setOrigin(.5);
-  };
-  drawClock(105,112,"A");drawClock(180,112,"B");drawClock(255,112,"C");
-  // Desk with a visible drawer seam and worn edges.
-  g.lineStyle(2,ink,1);g.fillStyle(0x102718,1);g.fillRoundedRect(104,224,152,76,2);g.strokeRoundedRect(104,224,152,76,2);
-  g.lineStyle(1,faded,.8);g.lineBetween(108,247,252,247);g.strokeRect(158,263,44,27);
-  g.lineStyle(1,red,.75);g.strokeCircle(180,275,2);
-  g.lineStyle(1,faded,.55);for(let i=0;i<5;i++)g.lineBetween(113+i*7,229,110+i*7,239);
-  // Chair exists in one place only; its new position is a state change, not a duplicate.
-  const chairMoved=run.state.ending==="B"?false:run.state.chairMoved;
-  const cx=chairMoved?273:180,cy=chairMoved?345:346;
-  g.lineStyle(2,ink,1);g.fillStyle(0x0c2112,1);g.fillRoundedRect(cx-27,cy-17,54,13,1);g.strokeRoundedRect(cx-27,cy-17,54,13,1);
-  g.lineStyle(2,ink,1);g.lineBetween(cx-22,cy-4,cx-26,cy+25);g.lineBetween(cx+22,cy-4,cx+26,cy+25);
-  g.lineStyle(1,faded,.8);g.lineBetween(cx-19,cy+3,cx+19,cy+3);
-  // Door, label, and the red seal that changes when unlocked.
-  g.lineStyle(2,ink,1);g.fillStyle(0x102718,1);g.fillRect(284,205,34,100);g.strokeRect(284,205,34,100);
-  g.lineStyle(1,faded,.8);g.strokeRect(289,210,24,90);g.lineBetween(290,218,312,218);
-  g.lineStyle(2,red,1);g.strokeCircle(305,258,4);
-  if(run.state.doorUnlocked&&run.state.ending!=="B"){g.lineStyle(2,red,1);g.lineBetween(284,205,318,205);g.lineBetween(318,205,318,305);g.lineStyle(1,red,.7);g.lineBetween(287,210,270,195);}
-  // Field notebook.
-  g.lineStyle(2,red,.9);g.fillStyle(0x0c2112,1);g.fillRoundedRect(54,422,84,27,2);g.strokeRoundedRect(54,422,84,27,2);
-  g.lineStyle(1,ink,.7);g.lineBetween(63,426,63,445);g.lineBetween(69,429,129,429);g.lineBetween(69,435,121,435);
-  this.add.text(96,454,"FIELD LOG",{fontFamily:"monospace",fontSize:"8px",color:"#f05b50"}).setOrigin(.5);
-  this.add.text(180,35,"TEST CHAMBER 01",{fontFamily:"monospace",fontSize:"9px",color:"#f05b50"}).setOrigin(.5);
-  const roomCaption=run.state.ending==="A"?"REPORT FILED · NULL OBSERVATION":(run.state.ending==="B"?"REPORT FILED · ENVIRONMENT FEEDBACK":"SIGNAL ACTIVE // AWAITING INPUT");
-  this.add.text(180,466,roomCaption,{fontFamily:"monospace",fontSize:"8px",color:"#5eaa69"}).setOrigin(.5);
-  if(this.selectedId){const h=hotspots.find(v=>v.id===this.selectedId);if(h){const cx=h.x+h.w/2,cy=h.y+h.h/2;g.lineStyle(1.5,red,.9);g.strokeCircle(cx,cy,Math.max(h.w,h.h)*.55);g.lineStyle(1,red,.45);g.strokeCircle(cx,cy,Math.max(h.w,h.h)*.68);}}
+  if(run.state.deskOpened){g.fillStyle(0x020704,1);g.fillRoundedRect(143,249,74,46,2);g.lineStyle(2,ink,1);g.strokeRoundedRect(139,255,82,39,2);g.fillStyle(0x17351e,1);g.fillRect(145,261,70,27);g.lineStyle(1,red,.9);g.lineBetween(151,267,207,267);g.lineBetween(151,273,199,273);g.fillStyle(red,1);g.fillCircle(180,282,2);}
+  if(run.state.doorUnlocked&&run.state.ending!=="B"){g.fillStyle(0x061109,1);g.fillCircle(309,259,9);g.lineStyle(2,ink,1);g.strokeCircle(309,259,7);g.lineStyle(2,red,1);g.lineBetween(284,195,318,195);g.lineBetween(318,195,318,318);g.lineStyle(1,ink,.8);g.lineBetween(284,201,271,188);}
+  if(run.state.ending==="B"){g.lineStyle(2,red,.9);g.strokeRect(276,194,49,125);g.lineStyle(1,red,.5);g.lineBetween(278,196,323,317);g.lineBetween(323,196,278,317);}
+  if(this.selectedId){const activeHotspots=hotspots.map(h=>h.id==="chair"&&run.state.chairMoved?{...h,x:240,y:315,w:70,h:70}:h);const h=activeHotspots.find(v=>v.id===this.selectedId);if(h){const cx=h.x+h.w/2,cy=h.y+h.h/2,r=Math.max(h.w,h.h)*.55;g.lineStyle(1.5,red,.95);g.strokeCircle(cx,cy,r);g.lineStyle(1,ink,.65);g.strokeCircle(cx,cy,r+7);const tick=8;g.lineStyle(2,red,1);g.lineBetween(cx-r-tick,cy,cx-r+2,cy);g.lineBetween(cx+r-2,cy,cx+r+tick,cy);g.lineBetween(cx,cy-r-tick,cx,cy-r+2);g.lineBetween(cx,cy+r-2,cx,cy+r+tick);}}
+  this.add.text(180,35,"TEST CHAMBER 01",{fontFamily:"monospace",fontSize:"9px",color:"#f05b50",letterSpacing:2}).setOrigin(.5);
+  const caption=run.state.ending==="A"?"REPORT FILED · NULL OBSERVATION":(run.state.ending==="B"?"REPORT FILED · ENVIRONMENT FEEDBACK":"SIGNAL ACTIVE // AWAITING INPUT");
+  this.add.text(180,466,caption,{fontFamily:"monospace",fontSize:"8px",color:"#7edb83"}).setOrigin(.5);
  }
 }
 function createGame(){
