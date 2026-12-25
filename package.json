@@ -2,8 +2,7 @@
   "name": "the-null-test",
   "version": "0.1.0",
   "private": false,
+  "type": "module",
   "description": "A hand-drawn psychological mystery game",
-  "scripts": {
-    "test": "node --test"
-  }
+  "scripts": { "test": "node --test" }
 }
