@@ -33,20 +33,62 @@ class RoomScene extends Phaser.Scene {
  }
  drawRoom(){
   this.children.removeAll(true);
-  const g=this.add.graphics();g.fillStyle(0xe2dac7,1);g.fillRect(0,0,360,480);
-  g.lineStyle(2,0x39372f,.9);g.strokeRect(14,14,332,452);g.lineStyle(1,0x8f8774,.65);
-  for(let i=0;i<18;i++)g.lineBetween(20+i*18,20,20+i*18,460);
-  g.lineStyle(2,0x39372f,1);g.strokeRect(38,55,284,350);g.lineStyle(1,0x8f8774,1);g.strokeRect(48,65,264,330);
-  const drawClock=(x,y,n)=>{g.lineStyle(2,0x39372f,1);g.fillStyle(0xeee7d6,1);g.fillCircle(x,y,25);g.strokeCircle(x,y,25);g.lineStyle(1,0x8f8774,1);for(let k=0;k<12;k++){const a=k*Math.PI/6-Math.PI/2;g.lineBetween(x+Math.cos(a)*19,y+Math.sin(a)*19,x+Math.cos(a)*22,y+Math.sin(a)*22);}const value=n==="B"?run.state.clockStates[1]:(n==="A"?2:8);const a=value*Math.PI/6-Math.PI/2;g.lineStyle(2,0x39372f,1);g.lineBetween(x,y,x+Math.cos(a)*16,y+Math.sin(a)*16);g.fillStyle(0x8d3b32,1);g.fillCircle(x,y,2);this.add.text(x,y+31,"CLOCK "+n,{fontFamily:"monospace",fontSize:"8px",color:"#514b3e"}).setOrigin(.5);};
+  const g=this.add.graphics();
+  const ink=0x39372f, faded=0x8f8774, red=0x8d3b32, paper=0xe2dac7, light=0xeee7d6;
+  // Paper and irregular pencil frame.
+  g.fillStyle(paper,1);g.fillRect(0,0,360,480);
+  g.lineStyle(1,0xb8ae98,.45);
+  for(let i=0;i<34;i++){
+   const x=18+(i*47)%326,y=24+(i*83)%430;
+   g.lineBetween(x,y,x+3+(i%4),y-2+(i%3));
+  }
+  g.lineStyle(2,ink,.9);g.strokeRect(14,14,332,452);
+  g.lineStyle(1,faded,.7);g.strokeRect(18,18,324,444);
+  // Wall boards and floor perspective.
+  g.lineStyle(1,faded,.34);
+  for(let i=0;i<16;i++){const x=25+i*20;g.lineBetween(x,22,x-2,190);}
+  for(let i=0;i<8;i++){const y=408+i*7;g.lineBetween(22,y,338,y+((i%2)?1:-1));}
+  g.lineStyle(2,ink,.9);g.strokeRect(38,55,284,350);
+  g.lineStyle(1,faded,.8);g.strokeRect(48,65,264,330);
+  g.lineStyle(1,ink,.45);g.lineBetween(48,190,312,190);g.lineBetween(48,410,312,410);
+  // Clock frames, scratched glass and hands.
+  const drawClock=(x,y,n)=>{
+   g.lineStyle(2,ink,1);g.fillStyle(light,1);g.fillCircle(x,y,26);g.strokeCircle(x,y,26);
+   g.lineStyle(1,faded,.8);g.strokeCircle(x+1,y-1,23);
+   for(let k=0;k<12;k++){
+    const a=k*Math.PI/6-Math.PI/2;
+    g.lineBetween(x+Math.cos(a)*18,y+Math.sin(a)*18,x+Math.cos(a)*22,y+Math.sin(a)*22);
+   }
+   const value=n==="B"?run.state.clockStates[1]:(n==="A"?2:8);
+   const a=value*Math.PI/6-Math.PI/2;
+   g.lineStyle(2,ink,1);g.lineBetween(x,y,x+Math.cos(a)*16,y+Math.sin(a)*16);
+   g.lineStyle(1,red,.9);g.lineBetween(x,y,x+Math.cos(a+1.7)*10,y+Math.sin(a+1.7)*10);
+   g.fillStyle(red,1);g.fillCircle(x,y,2);
+   g.lineStyle(1,faded,.35);g.lineBetween(x-13,y-17,x-8,y-20);g.lineBetween(x+13,y+17,x+17,y+14);
+   this.add.text(x,y+34,"CLOCK "+n,{fontFamily:"monospace",fontSize:"8px",color:"#514b3e"}).setOrigin(.5);
+  };
   drawClock(105,112,"A");drawClock(180,112,"B");drawClock(255,112,"C");
-  g.lineStyle(2,0x39372f,1);g.strokeRect(112,232,136,68);g.lineBetween(112,251,248,251);g.strokeRect(158,270,44,26);g.strokeRect(155,313,50,22);g.lineBetween(160,335,155,360);g.lineBetween(200,335,205,360);
-  g.strokeRect(145,370,70,15);g.lineBetween(145,385,140,405);g.lineBetween(215,385,220,405);
-  g.strokeRect(284,205,34,100);g.lineBetween(290,212,312,212);g.lineStyle(2,0x8d3b32,1);g.strokeCircle(305,258,3);
-  g.lineStyle(1,0x8d3b32,.8);g.strokeRect(55,425,80,22);this.add.text(95,436,"FIELD LOG",{fontFamily:"monospace",fontSize:"8px",color:"#8d3b32"}).setOrigin(.5);
-  if(run.state.chairMoved){g.lineStyle(2,0x8d3b32,.8);g.strokeRect(255,330,42,20);g.lineBetween(255,350,250,365);g.lineBetween(297,350,302,365);}
-  if(run.state.doorUnlocked){g.lineStyle(2,0x8d3b32,1);g.lineBetween(284,205,318,205);g.lineBetween(318,205,318,305);}
+  // Desk with a visible drawer seam and worn edges.
+  g.lineStyle(2,ink,1);g.fillStyle(0xc9bea7,1);g.fillRoundedRect(104,224,152,76,2);g.strokeRoundedRect(104,224,152,76,2);
+  g.lineStyle(1,faded,.8);g.lineBetween(108,247,252,247);g.strokeRect(158,263,44,27);
+  g.lineStyle(1,red,.75);g.strokeCircle(180,275,2);
+  g.lineStyle(1,faded,.55);for(let i=0;i<5;i++)g.lineBetween(113+i*7,229,110+i*7,239);
+  // Chair exists in one place only; its new position is a state change, not a duplicate.
+  const cx=run.state.chairMoved?273:180,cy=run.state.chairMoved?345:346;
+  g.lineStyle(2,ink,1);g.fillStyle(0xb9ad94,1);g.fillRoundedRect(cx-27,cy-17,54,13,1);g.strokeRoundedRect(cx-27,cy-17,54,13,1);
+  g.lineStyle(2,ink,1);g.lineBetween(cx-22,cy-4,cx-26,cy+25);g.lineBetween(cx+22,cy-4,cx+26,cy+25);
+  g.lineStyle(1,faded,.8);g.lineBetween(cx-19,cy+3,cx+19,cy+3);
+  // Door, label, and the red seal that changes when unlocked.
+  g.lineStyle(2,ink,1);g.fillStyle(0xd1c6af,1);g.fillRect(284,205,34,100);g.strokeRect(284,205,34,100);
+  g.lineStyle(1,faded,.8);g.strokeRect(289,210,24,90);g.lineBetween(290,218,312,218);
+  g.lineStyle(2,red,1);g.strokeCircle(305,258,4);
+  if(run.state.doorUnlocked){g.lineStyle(2,red,1);g.lineBetween(284,205,318,205);g.lineBetween(318,205,318,305);g.lineStyle(1,red,.7);g.lineBetween(287,210,270,195);}
+  // Field notebook.
+  g.lineStyle(2,red,.9);g.fillStyle(0xd8cbb3,1);g.fillRoundedRect(54,422,84,27,2);g.strokeRoundedRect(54,422,84,27,2);
+  g.lineStyle(1,ink,.7);g.lineBetween(63,426,63,445);g.lineBetween(69,429,129,429);g.lineBetween(69,435,121,435);
+  this.add.text(96,454,"FIELD LOG",{fontFamily:"monospace",fontSize:"8px",color:"#8d3b32"}).setOrigin(.5);
   this.add.text(180,35,"OBSERVATION ROOM 01",{fontFamily:"monospace",fontSize:"9px",color:"#8d3b32"}).setOrigin(.5);
-  this.add.text(180,448,"TAP AN OBJECT TO EXAMINE",{fontFamily:"monospace",fontSize:"8px",color:"#777264"}).setOrigin(.5);
+  this.add.text(180,466,"TAP AN OBJECT TO EXAMINE",{fontFamily:"monospace",fontSize:"8px",color:"#777264"}).setOrigin(.5);
  }
 }
 function createGame(){
