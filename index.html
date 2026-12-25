@@ -21,13 +21,14 @@
       <p class="subtitle">A study of what remains when nobody is watching.</p>
       <div class="rule"></div>
       <p class="story">You wake in a room that has been sealed for eleven years. The report says it is empty. The clocks disagree.</p>
+      <details class="field-guide"><summary>FIELD GUIDE · HOW TO PLAY</summary><p><b>OBSERVE</b> records what you watch. <b>INTERACT</b> performs available actions. <b>WAIT</b> advances one test interval. Compare what changes when you look away. Your journal keeps the evidence; your hypothesis is not proof.</p></details>
       <button id="startBtn" class="primary-btn">BEGIN INVESTIGATION <span>↗</span></button>
       <p class="micro">BEST EXPERIENCED WITH SOUND · PORTRAIT MODE</p>
     </section>
     <section id="game" class="hidden">
       <div class="case-strip"><span>OBSERVATION ROOM 01</span><span id="cycleLabel">CYCLE 00</span></div>
       <div id="stage-wrap"><div id="stage"></div></div>
-      <div class="status-row"><span id="statusText">The room is still.</span><span id="evidenceCount">EVIDENCE 0/5</span></div>
+      <div class="status-row" role="status" aria-live="polite"><span id="statusText">The room is still.</span><span id="evidenceCount">EVIDENCE 0/7</span></div>
       <div class="controls">
         <button data-action="observe">◉ <span>OBSERVE</span></button>
         <button data-action="interact">✎ <span>INTERACT</span></button>
