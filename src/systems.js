@@ -161,6 +161,13 @@ export class Investigation {
     return { ok: true, message: "The lock releases. The panel has accepted someone else's memory." };
   }
 
+  unlockInterviewChapter() {
+    const s = this.state;
+    if (!s.archiveEnding || !s.archiveDoorUnlocked || !s.archiveEvidence.includes("mirror-memory")) return false;
+    s.chapter = 3;
+    this.save();
+    return true;
+  }
   observeInterview(id) {
     const s = this.state;
     if (!s.interviewObserved.includes(id)) s.interviewObserved.push(id);
