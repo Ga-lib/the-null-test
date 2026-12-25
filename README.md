@@ -27,10 +27,14 @@ Chapter 1 contains seven possible evidence entries, including a contradictory se
 
 Your selected interpretation is saved with the case file.
 
+## Chapter 3 — The Subject Interview (hidden)
+
+A third room becomes available only after completing the Memory Archive and inspecting the one-way mirror after FILE 00 is decoded. Follow the reflection to enter the interview room. Play the subject recording, wait for the room to respond, decode SESSION 00, and file a final interpretation. The chapter has its own evidence log and hypothesis.
+
 ## Development
 
 - No paid services or API keys.
-- Both rooms use original SVG artwork, with Phaser Graphics for state changes and selection feedback.
+- All three rooms use original SVG artwork, with Phaser Graphics for state changes and selection feedback.
 - Ambient dust, phosphor flicker, signal tears, and a low synthesized room tone reinforce the surveillance atmosphere.
 - Keyboard shortcuts 1–5 mirror the five investigation controls; Escape closes open panels.
 - Phaser 3 is loaded from jsDelivr.
