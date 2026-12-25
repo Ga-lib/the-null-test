@@ -31,7 +31,8 @@ Your selected interpretation is saved with the case file.
 
 - No paid services or API keys.
 - Both rooms use original SVG artwork, with Phaser Graphics for state changes and selection feedback.
-- Ambient dust, phosphor flicker, signal tears, and a low synthesized room tone reinforce the surveillance atmosphere.\n- Keyboard shortcuts 1–5 mirror the five investigation controls; Escape closes open panels.
+- Ambient dust, phosphor flicker, signal tears, and a low synthesized room tone reinforce the surveillance atmosphere.
+- Keyboard shortcuts 1–5 mirror the five investigation controls; Escape closes open panels.
 - Phaser 3 is loaded from jsDelivr.
 - GitHub Actions checks JavaScript syntax, runs the rule-engine tests, and deploys to GitHub Pages.
 - The service worker caches the core game files for repeat visits; the initial load needs an internet connection.
