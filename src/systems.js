@@ -67,7 +67,7 @@ export const FINAL_EPILOGUES = {
 export class Investigation {
   constructor(saved = null) {
     const source = saved && typeof saved === "object" ? saved : {};
-    this.state = { ...DEFAULT_STATE, ...source, schemaVersion: 4 };
+    this.state = { ...DEFAULT_STATE, ...source, schemaVersion: 5 };
     for (const key of ["observed", "observedThisCycle", "evidence", "notes", "archiveObserved", "archiveObservedThisCycle", "archiveEvidence", "archiveNotes", "interviewObserved", "interviewObservedThisCycle", "interviewEvidence", "interviewNotes", "transmissionObserved", "transmissionObservedThisCycle", "transmissionEvidence", "transmissionNotes"]) {
       this.state[key] = Array.isArray(source[key]) ? [...source[key]] : [...DEFAULT_STATE[key]];
     }
