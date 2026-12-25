@@ -67,3 +67,11 @@ test("saved investigations restore progress and tolerate older saves", () => {
   assert.equal(migrated.state.observedThisCycle.length, 0);
   assert.equal(migrated.state.deskOpened, false);
 });
+
+test("separate investigations do not share mutable state", () => {
+  const first = new Investigation();
+  first.observe("clock1");
+  const second = new Investigation();
+  assert.equal(second.state.observed.includes("clock1"), false);
+  assert.equal(second.state.observedThisCycle.length, 0);
+});
