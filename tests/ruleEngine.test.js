@@ -47,10 +47,11 @@ test("the door requires the desk record and enough evidence", () => {
   assert.equal(game.unlockDoor().ok, true);
   assert.equal(game.has("door-response"), true);
 });
-test("ending choice is stored and contributes final evidence", () => {
+test("ending choice requires the complete evidence trail and is stored", () => {
   const game = new Investigation();
-  assert.equal(game.chooseEnding("A"), false);
   game.state.doorUnlocked = true;
+  assert.equal(game.chooseEnding("A"), false);
+  for (let i = 0; i < 6; i++) game.addEvidence("clue-" + i, "Clue " + i);
   assert.equal(game.chooseEnding("B"), true);
   assert.equal(game.state.ending, "B");
   assert.equal(game.has("final-interpretation"), true);
