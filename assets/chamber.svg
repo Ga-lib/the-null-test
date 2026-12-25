@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="960" viewBox="0 0 360 480">
+<defs>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#14291b"/><stop offset=".5" stop-color="#09180f"/><stop offset="1" stop-color="#061109"/></linearGradient>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#1b3824"/><stop offset="1" stop-color="#0b1b11"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#24452b"/><stop offset=".5" stop-color="#102b19"/><stop offset="1" stop-color="#091b10"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#9cff8e" stop-opacity=".22"/><stop offset="1" stop-color="#6bff60" stop-opacity="0"/></radialGradient>
+ <pattern id="grain" width="19" height="19" patternUnits="userSpaceOnUse"><path d="M1 3l4-1m6 7l5-2M3 16l3-1" stroke="#75b879" stroke-opacity=".12" stroke-width=".6"/><circle cx="13" cy="3" r=".6" fill="#b5ff9a" opacity=".12"/></pattern>
+ <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 3.5H4" stroke="#000" stroke-opacity=".18"/></pattern>
+ <filter id="blur"><feGaussianBlur stdDeviation="8"/></filter>
+ <filter id="shadow"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<rect width="360" height="480" fill="#020704"/>
+<rect x="13" y="13" width="334" height="454" rx="2" fill="url(#floor)" stroke="#7de37b" stroke-opacity=".55" stroke-width="1.4"/>
+<rect x="20" y="20" width="320" height="440" fill="url(#grain)"/>
+<!-- heavy perimeter walls -->
+<path d="M20 20H340V76H320V60H40V76H20Z" fill="url(#wall)" stroke="#6fc978" stroke-opacity=".7"/>
+<path d="M20 20H340M20 26H340M24 31H336" stroke="#9bffa0" stroke-opacity=".18"/>
+<path d="M20 20V460M26 24V456M340 20V460M334 24V456" stroke="#8af08b" stroke-opacity=".28"/>
+<path d="M20 77L40 77M320 77L340 77" stroke="#a2ffa0" stroke-opacity=".5"/>
+<!-- floor tile seams and scuffs -->
+<g stroke="#70ba78" stroke-opacity=".13" fill="none"><path d="M34 192H326M34 402H326M64 193V401M124 193V401M184 193V401M244 193V401M304 193V401"/><path d="M35 270l13-5m-8 12l18-4m215-62l11-5m-15 14l12-2M43 380l17-6m-8 13l11-3M290 370l18-6m-12 13l9-2"/><path d="M55 198l-7 12 5 9m250 115l-11 6 3 8M92 75l-9 9 2 10m180 290l9 6-3 10"/></g>
+<!-- wall-mounted electrical conduit -->
+<path d="M30 60V180H44V202M326 60V178H312V202" stroke="#7fcf7e" stroke-opacity=".35" stroke-width="3" fill="none"/>
+<path d="M30 60V180H44V202M326 60V178H312V202" stroke="#020a05" stroke-width="1" fill="none"/>
+<!-- clocks: shadow, bezel, glass, marks -->
+<g transform="translate(105 116)">
+ <circle cy="4" r="29" fill="#000" opacity=".55" filter="url(#shadow)"/><circle r="27" fill="#06110a" stroke="#9aff91" stroke-width="2"/><circle r="23.5" fill="#0c2112" stroke="#4d9e58"/><circle r="20" fill="url(#glow)"/>
+ <g stroke="#a9ff9c" stroke-width="1.1"><path d="M0-20V-16M10-17.3L8-14M17.3-10L14-8M20 0H16M17.3 10L14 8M10 17.3L8 14M0 20V16M-10 17.3L-8 14M-17.3 10L-14 8M-20 0H-16M-17.3-10L-14-8M-10-17.3L-8-14"/></g>
+ <path d="M0 0L-1-13M0 0L9 5" stroke="#c0ffad" stroke-width="1.6" stroke-linecap="round"/><circle r="2" fill="#f05b50"/>
+ <path d="M-17-13l5-4m20 30l6 3" stroke="#e7ffb7" stroke-opacity=".5"/>
+ <text y="39" text-anchor="middle" font-family="monospace" font-size="7" fill="#83d98a" letter-spacing="1">CLOCK A</text>
+</g>
+<g transform="translate(180 116)">
+ <circle cy="4" r="29" fill="#000" opacity=".55" filter="url(#shadow)"/><circle r="27" fill="#06110a" stroke="#9aff91" stroke-width="2"/><circle r="23.5" fill="#0c2112" stroke="#4d9e58"/><circle r="20" fill="url(#glow)"/>
+ <g stroke="#a9ff9c" stroke-width="1.1"><path d="M0-20V-16M10-17.3L8-14M17.3-10L14-8M20 0H16M17.3 10L14 8M10 17.3L8 14M0 20V16M-10 17.3L-8 14M-17.3 10L-14 8M-20 0H-16M-17.3-10L-14-8M-10-17.3L-8-14"/></g>
+ <path d="M0 0L0-14M0 0L12 1" stroke="#c0ffad" stroke-width="1.6" stroke-linecap="round"/><circle r="2" fill="#f05b50"/>
+ <path d="M-17-13l5-4m20 30l6 3" stroke="#e7ffb7" stroke-opacity=".5"/>
+ <text y="39" text-anchor="middle" font-family="monospace" font-size="7" fill="#83d98a" letter-spacing="1">CLOCK B</text>
+</g>
+<g transform="translate(255 116)">
+ <circle cy="4" r="29" fill="#000" opacity=".55" filter="url(#shadow)"/><circle r="27" fill="#06110a" stroke="#9aff91" stroke-width="2"/><circle r="23.5" fill="#0c2112" stroke="#4d9e58"/><circle r="20" fill="url(#glow)"/>
+ <g stroke="#a9ff9c" stroke-width="1.1"><path d="M0-20V-16M10-17.3L8-14M17.3-10L14-8M20 0H16M17.3 10L14 8M10 17.3L8 14M0 20V16M-10 17.3L-8 14M-17.3 10L-14 8M-20 0H-16M-17.3-10L-14-8M-10-17.3L-8-14"/></g>
+ <path d="M0 0L0-13M0 0L-9 5" stroke="#c0ffad" stroke-width="1.6" stroke-linecap="round"/><circle r="2" fill="#f05b50"/>
+ <path d="M-17-13l5-4m20 30l6 3" stroke="#e7ffb7" stroke-opacity=".5"/>
+ <text y="39" text-anchor="middle" font-family="monospace" font-size="7" fill="#83d98a" letter-spacing="1">CLOCK C</text>
+</g>
+<!-- overhead lamp and pool of light -->
+<ellipse cx="180" cy="217" rx="132" ry="83" fill="url(#glow)" opacity=".4"/>
+<path d="M180 25v18m-12 0h24l-4 7h-16z" fill="#0b1b10" stroke="#78ce7d" stroke-opacity=".7"/>
+<circle cx="180" cy="51" r="4" fill="#b4ff9c" opacity=".7"/><circle cx="180" cy="51" r="13" fill="#8aff75" opacity=".08" filter="url(#blur)"/>
+<!-- desk shadow -->
+<rect x="97" y="229" width="166" height="83" rx="5" fill="#000" opacity=".6" filter="url(#shadow)"/>
+<!-- desk -->
+<rect x="100" y="216" width="160" height="83" rx="3" fill="url(#wood)" stroke="#9af093" stroke-width="1.7"/>
+<path d="M106 222H254M107 228H253M107 290H253" stroke="#9af093" stroke-opacity=".3"/>
+<path d="M111 237c22-8 31 5 53-2s42 3 82-2M110 283c29-7 48 3 71-2s43 2 66-3" stroke="#70b977" stroke-opacity=".24" fill="none"/>
+<rect x="108" y="244" width="144" height="40" rx="2" fill="#08170d" stroke="#5a9d60"/>
+<path d="M112 248H248M112 279H248" stroke="#9aff91" stroke-opacity=".2"/>
+<rect x="170" y="259" width="20" height="9" rx="1" fill="#132d19" stroke="#a1e995" stroke-opacity=".65"/>
+<circle cx="180" cy="263.5" r="1.5" fill="#f05b50"/>
+<path d="M115 299v13m130-13v13" stroke="#74bc78" stroke-width="4" stroke-linecap="round"/>
+<!-- desk lamp -->
+<path d="M125 216l10-16 12 1 9 15" stroke="#9bfa8e" stroke-width="2" fill="#0b1b10"/><path d="M129 200l8-10 16 4-3 11z" fill="#17351e" stroke="#9bfa8e"/><circle cx="141" cy="206" r="3" fill="#b4ff9c" opacity=".7"/>
+<!-- chair default -->
+<ellipse cx="180" cy="361" rx="45" ry="15" fill="#000" opacity=".48" filter="url(#shadow)"/>
+<rect x="149" y="328" width="62" height="28" rx="5" fill="#0b1c11" stroke="#a2f39a" stroke-width="1.7"/>
+<path d="M153 333l54 0m-54 7h54m-54 7h54" stroke="#6ab975" stroke-opacity=".4"/>
+<rect x="153" y="355" width="54" height="13" rx="3" fill="url(#wood)" stroke="#9af093" stroke-width="1.5"/>
+<path d="M157 367l-5 28m51-28l5 28m-49-20h42" stroke="#8bd68b" stroke-width="3" fill="none"/>
+<path d="M152 395l-6 3m62-3l6 3" stroke="#b6ffa5" stroke-width="2"/>
+<!-- drag scuffs -->
+<path d="M137 371q-10 9-13 23m8-19q-8 9-8 15m103-16q9 8 10 17" fill="none" stroke="#a4ff9b" stroke-opacity=".25" stroke-width="1.4"/>
+<!-- door frame and steel door -->
+<rect x="276" y="194" width="49" height="125" rx="2" fill="#020704" stroke="#9bfa8e" stroke-width="2"/>
+<rect x="281" y="199" width="39" height="115" fill="url(#wood)" stroke="#477d4d"/>
+<rect x="286" y="205" width="29" height="102" fill="none" stroke="#7dc77c" stroke-opacity=".55"/>
+<path d="M291 211v89m18-89v89" stroke="#5b9b60" stroke-opacity=".2"/>
+<circle cx="309" cy="259" r="3.5" fill="#f05b50"/><circle cx="309" cy="259" r="8" fill="none" stroke="#f05b50" stroke-opacity=".4"/>
+<path d="M284 202h34" stroke="#c2ffb0" stroke-opacity=".35"/>
+<text x="300" y="332" text-anchor="middle" font-family="monospace" font-size="7" fill="#81d787">EXIT</text>
+<!-- field notebook -->
+<rect x="46" y="418" width="98" height="37" rx="2" fill="#000" opacity=".55" filter="url(#shadow)"/>
+<rect x="48" y="414" width="96" height="36" rx="2" fill="#102718" stroke="#f05b50" stroke-width="1.5"/>
+<path d="M60 415v34m5-27h67m-67 6h58m-58 6h62m-62 6h43" stroke="#83d98a" stroke-opacity=".55" stroke-width=".8"/>
+<path d="M51 420h6m-6 6h6m-6 6h6m-6 6h6" stroke="#f05b50" stroke-opacity=".6"/>
+<text x="96" y="464" text-anchor="middle" font-family="monospace" font-size="7" fill="#f05b50" letter-spacing="1">FIELD LOG</text>
+<!-- environmental evidence / cracks / camera -->
+<path d="M35 150l8 7-4 8 9 7m-8-15l-6 2m268 13l-8 7 3 8-7 5m-213 210l7-5 5 4 7-8" fill="none" stroke="#b6ff9d" stroke-opacity=".32" stroke-width="1.2"/>
+<path d="M27 86l6-3 4 5 6-2M318 155l-7 5 4 5-6 4" fill="none" stroke="#e2ffbb" stroke-opacity=".25"/>
+<g transform="translate(180 443)"><path d="M-13-3l5-5h16l5 5v10h-26z" fill="#07150b" stroke="#74d67c"/><circle r="5" fill="#0b2913" stroke="#a7ff9b"/><circle r="2" fill="#e7ffcb"/><path d="M-8-9l-3-5h9l3 5" fill="#0b1d10" stroke="#7ed781"/></g>
+<text x="180" y="34" text-anchor="middle" font-family="monospace" font-size="8" fill="#f05b50" letter-spacing="2">TEST CHAMBER 01</text>
+<rect width="360" height="480" fill="url(#scan)" opacity=".35"/>
+<rect x="14" y="14" width="332" height="452" fill="none" stroke="#a2ff95" stroke-opacity=".12"/>
+</svg>
